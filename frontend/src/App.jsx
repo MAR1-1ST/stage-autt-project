@@ -1,9 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
+import AppLayout from './layout/AppLayout'
 import LoginPage from './pages/LoginPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
-import HomePage from './pages/HomePage'
+import Dashboard from './pages/Dashboard'
+import Structure from './pages/Structure'
+import EnConstruction from './pages/EnConstruction'
 
 export default function App() {
   return (
@@ -19,14 +22,27 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
           <Route
-            path="/"
             element={
               <ProtectedRoute>
-                <HomePage />
+                <AppLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/notifications" element={<EnConstruction title="Notifications" />} />
+            <Route path="/calendrier" element={<EnConstruction title="Calendrier" />} />
+            <Route path="/employes" element={<EnConstruction title="Employés" />} />
+            <Route path="/conges" element={<EnConstruction title="Congés" />} />
+            <Route path="/pointage" element={<EnConstruction title="Pointage" />} />
+            <Route path="/absences" element={<EnConstruction title="Absences & Retards" />} />
+            <Route path="/structure" element={<Structure />} />
+            <Route path="/rapports" element={<EnConstruction title="Rapports" />} />
+            <Route path="/logs" element={<EnConstruction title="Logs" />} />
+            <Route path="/parametres" element={<EnConstruction title="Paramètres" />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

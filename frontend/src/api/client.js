@@ -48,3 +48,36 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
 
   return data
 }
+
+function buildQuery(params) {
+  if (!params) return ''
+  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+  if (!entries.length) return ''
+  const qs = new URLSearchParams(entries).toString()
+  return `?${qs}`
+}
+
+function unwrap(res) {
+  return res?.data ?? res
+}
+
+export const departementsApi = {
+  list: async () => unwrap(await apiFetch('/departements')),
+  create: async (payload) => unwrap(await apiFetch('/departements', { method: 'POST', body: payload })),
+  update: async (id, payload) => unwrap(await apiFetch(`/departements/${id}`, { method: 'PUT', body: payload })),
+  remove: (id) => apiFetch(`/departements/${id}`, { method: 'DELETE' }),
+}
+
+export const divisionsApi = {
+  list: async (params) => unwrap(await apiFetch(`/divisions${buildQuery(params)}`)),
+  create: async (payload) => unwrap(await apiFetch('/divisions', { method: 'POST', body: payload })),
+  update: async (id, payload) => unwrap(await apiFetch(`/divisions/${id}`, { method: 'PUT', body: payload })),
+  remove: (id) => apiFetch(`/divisions/${id}`, { method: 'DELETE' }),
+}
+
+export const servicesApi = {
+  list: async (params) => unwrap(await apiFetch(`/services${buildQuery(params)}`)),
+  create: async (payload) => unwrap(await apiFetch('/services', { method: 'POST', body: payload })),
+  update: async (id, payload) => unwrap(await apiFetch(`/services/${id}`, { method: 'PUT', body: payload })),
+  remove: (id) => apiFetch(`/services/${id}`, { method: 'DELETE' }),
+}
