@@ -96,6 +96,41 @@ export const congesApi = {
     unwrap(await apiFetch(`/conges/${id}/annuler`, { method: 'POST', body: {} })),
 }
 
+export const usersApi = {
+  list: async () => unwrap(await apiFetch('/users')),
+}
+
+export const pointageApi = {
+  pointer: async () =>
+    unwrap(await apiFetch('/pointage/pointer', { method: 'POST', body: {} })),
+  scan: async (matricule) => {
+    const res = await apiFetch('/pointage/scan', { method: 'POST', body: { matricule } })
+    return { ...(res?.data ?? {}), sens: res?.sens }
+  },
+  monStatut: async () => {
+    const res = await apiFetch('/pointage/mon-statut')
+    return res?.data ?? null
+  },
+  list: ({ date, date_debut, date_fin, user_id, search, page } = {}) =>
+    apiFetch(`/pointage${buildQuery({ date, date_debut, date_fin, user_id, search, page })}`),
+}
+
+export const retardsApi = {
+  list: ({ date, user_id, justifie, page } = {}) =>
+    apiFetch(`/retards${buildQuery({ date, user_id, justifie, page })}`),
+  justifier: async (id) =>
+    unwrap(await apiFetch(`/retards/${id}/justifier`, { method: 'POST', body: {} })),
+}
+
+export const absencesApi = {
+  list: ({ date, user_id, type, page } = {}) =>
+    apiFetch(`/absences${buildQuery({ date, user_id, type, page })}`),
+  create: async (payload) =>
+    unwrap(await apiFetch('/absences', { method: 'POST', body: payload })),
+  justifier: async (id, motif) =>
+    unwrap(await apiFetch(`/absences/${id}/justifier`, { method: 'POST', body: { motif } })),
+}
+
 export const notificationsApi = {
   list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
   unreadCount: async () => {

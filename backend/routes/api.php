@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemandeCongeController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PointageController;
+use App\Http\Controllers\RetardController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -33,6 +37,30 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('permission:conges.validate')->group(function () {
             Route::post('/conges/{conge}/valider', [DemandeCongeController::class, 'valider']);
             Route::post('/conges/{conge}/refuser', [DemandeCongeController::class, 'refuser']);
+        });
+
+        Route::post('/pointage/pointer', [PointageController::class, 'pointer']);
+        Route::get('/pointage/mon-statut', [PointageController::class, 'monStatut']);
+
+        Route::middleware('role:Admin|RH')->group(function () {
+            Route::post('/pointage/scan', [PointageController::class, 'scan']);
+            Route::post('/pointage', [PointageController::class, 'store']);
+            Route::patch('/pointage/{pointage}', [PointageController::class, 'update']);
+            Route::put('/pointage/{pointage}', [PointageController::class, 'update']);
+            Route::delete('/pointage/{pointage}', [PointageController::class, 'destroy']);
+        });
+
+        Route::middleware('permission:pointage.view')->group(function () {
+            Route::get('/pointage', [PointageController::class, 'index']);
+            Route::get('/retards', [RetardController::class, 'index']);
+            Route::get('/absences', [AbsenceController::class, 'index']);
+        });
+
+        Route::middleware('role:Admin|RH')->group(function () {
+            Route::get('/users', [UserController::class, 'index']);
+            Route::post('/retards/{retard}/justifier', [RetardController::class, 'justifier']);
+            Route::post('/absences', [AbsenceController::class, 'store']);
+            Route::post('/absences/{absence}/justifier', [AbsenceController::class, 'justifier']);
         });
 
         Route::get('/notifications', [NotificationController::class, 'index']);

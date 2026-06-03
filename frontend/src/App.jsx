@@ -7,6 +7,8 @@ import ChangePasswordPage from './pages/ChangePasswordPage'
 import Dashboard from './pages/Dashboard'
 import Structure from './pages/Structure'
 import Conges from './pages/Conges'
+import Pointage from './pages/Pointage'
+import Absences from './pages/Absences'
 import Notifications from './pages/Notifications'
 import EnConstruction from './pages/EnConstruction'
 
@@ -37,8 +39,8 @@ export default function App() {
             <Route path="/calendrier" element={<EnConstruction title="Calendrier" />} />
             <Route path="/employes" element={<EnConstruction title="Employés" />} />
             <Route path="/conges" element={<Conges />} />
-            <Route path="/pointage" element={<EnConstruction title="Pointage" />} />
-            <Route path="/absences" element={<EnConstruction title="Absences & Retards" />} />
+            <Route path="/pointage" element={<Pointage />} />
+            <Route path="/absences" element={<Absences />} />
             <Route path="/structure" element={<Structure />} />
             <Route path="/rapports" element={<EnConstruction title="Rapports" />} />
             <Route path="/logs" element={<EnConstruction title="Logs" />} />
