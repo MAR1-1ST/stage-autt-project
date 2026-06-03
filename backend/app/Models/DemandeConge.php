@@ -33,4 +33,12 @@ class DemandeConge extends Model
     {
         return $this->hasMany(Validation::class);
     }
+
+    public function currentValidation(): ?Validation
+    {
+        return $this->validations()
+            ->whereNull('decision')
+            ->orderBy('niveau')
+            ->first();
+    }
 }

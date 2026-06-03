@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -14,6 +15,7 @@ import {
   Search,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { notificationsApi } from '../api/client'
 
 const GROUPS = [
   {
@@ -67,6 +69,25 @@ function NavItem({ to, label, icon: Icon, end }) {
 export default function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [unread, setUnread] = useState(0)
+
+  const refreshUnread = useCallback(async () => {
+    try {
+      const count = await notificationsApi.unreadCount()
+      setUnread(count)
+    } catch { /* ignore */ }
+  }, [])
+
+  useEffect(() => {
+    refreshUnread()
+    const id = setInterval(refreshUnread, 30_000)
+    const onCustom = () => refreshUnread()
+    window.addEventListener('autt:notifications:refresh', onCustom)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('autt:notifications:refresh', onCustom)
+    }
+  }, [refreshUnread])
 
   async function onLogout() {
     await logout()
@@ -115,10 +136,16 @@ export default function AppLayout() {
 
           <button
             type="button"
-            className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted hover:text-text"
+            onClick={() => navigate('/notifications')}
+            className="relative w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted hover:text-text"
             aria-label="Notifications"
           >
             <Bell size={18} />
+            {unread > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-poppins font-semibold flex items-center justify-center">
+                {unread > 99 ? '99+' : unread}
+              </span>
+            )}
           </button>
 
           <div className="flex items-center gap-3">

@@ -105,8 +105,8 @@ class DemoSeeder extends Seeder
 
         // ---------- Sample DemandeConge + Validation ----------
         $samples = [
-            ['emp' => $createdEmployes[0], 'resp' => $respA, 'type' => 'annuel',  'debut' => '2026-06-10', 'fin' => '2026-06-14', 'jours' => 5, 'statut' => 'validee'],
-            ['emp' => $createdEmployes[1], 'resp' => $respA, 'type' => 'maladie', 'debut' => '2026-06-05', 'fin' => '2026-06-06', 'jours' => 2, 'statut' => 'validee'],
+            ['emp' => $createdEmployes[0], 'resp' => $respA, 'type' => 'annuel',  'debut' => '2026-06-10', 'fin' => '2026-06-14', 'jours' => 5, 'statut' => 'approuvee'],
+            ['emp' => $createdEmployes[1], 'resp' => $respA, 'type' => 'maladie', 'debut' => '2026-06-05', 'fin' => '2026-06-06', 'jours' => 2, 'statut' => 'approuvee'],
             ['emp' => $createdEmployes[4], 'resp' => $respB, 'type' => 'annuel',  'debut' => '2026-07-01', 'fin' => '2026-07-15', 'jours' => 14,'statut' => 'en_attente'],
             ['emp' => $createdEmployes[5], 'resp' => $respB, 'type' => 'annuel',  'debut' => '2026-06-20', 'fin' => '2026-06-22', 'jours' => 3, 'statut' => 'refusee'],
             ['emp' => $createdEmployes[2], 'resp' => $respA, 'type' => 'annuel',  'debut' => '2026-08-01', 'fin' => '2026-08-10', 'jours' => 9, 'statut' => 'en_attente'],
@@ -125,8 +125,8 @@ class DemoSeeder extends Seeder
 
             // Niveau 1 — Responsable
             $decisionN1 = match ($s['statut']) {
-                'validee'    => 'validee',
-                'refusee'    => 'refusee',
+                'approuvee'  => 'approuve',
+                'refusee'    => 'refuse',
                 'en_attente' => null,
             };
             Validation::create([
@@ -134,17 +134,17 @@ class DemoSeeder extends Seeder
                 'validateur_id'    => $s['resp']->id,
                 'niveau'           => 1,
                 'decision'         => $decisionN1,
-                'commentaire'      => $decisionN1 === 'refusee' ? 'Période chargée' : null,
+                'commentaire'      => $decisionN1 === 'refuse' ? 'Période chargée' : null,
                 'date_decision'    => $decisionN1 ? now() : null,
             ]);
 
             // Niveau 2 — RH (only if N1 approved)
-            if ($s['statut'] === 'validee') {
+            if ($s['statut'] === 'approuvee') {
                 Validation::create([
                     'demande_conge_id' => $dc->id,
                     'validateur_id'    => $rh->id,
                     'niveau'           => 2,
-                    'decision'         => 'validee',
+                    'decision'         => 'approuve',
                     'commentaire'      => null,
                     'date_decision'    => now(),
                 ]);

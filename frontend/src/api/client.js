@@ -81,3 +81,27 @@ export const servicesApi = {
   update: async (id, payload) => unwrap(await apiFetch(`/services/${id}`, { method: 'PUT', body: payload })),
   remove: (id) => apiFetch(`/services/${id}`, { method: 'DELETE' }),
 }
+
+export const congesApi = {
+  list: ({ scope = 'mine', statut, page } = {}) =>
+    apiFetch(`/conges${buildQuery({ scope, statut, page })}`),
+  get: async (id) => unwrap(await apiFetch(`/conges/${id}`)),
+  create: async (payload) =>
+    unwrap(await apiFetch('/conges', { method: 'POST', body: payload })),
+  valider: async (id, payload = {}) =>
+    unwrap(await apiFetch(`/conges/${id}/valider`, { method: 'POST', body: payload })),
+  refuser: async (id, payload = {}) =>
+    unwrap(await apiFetch(`/conges/${id}/refuser`, { method: 'POST', body: payload })),
+  annuler: async (id) =>
+    unwrap(await apiFetch(`/conges/${id}/annuler`, { method: 'POST', body: {} })),
+}
+
+export const notificationsApi = {
+  list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
+  unreadCount: async () => {
+    const res = await apiFetch('/notifications/unread-count')
+    return res?.count ?? 0
+  },
+  lire: (id) => apiFetch(`/notifications/${id}/lire`, { method: 'POST', body: {} }),
+  lireTout: () => apiFetch('/notifications/lire-tout', { method: 'POST', body: {} }),
+}
