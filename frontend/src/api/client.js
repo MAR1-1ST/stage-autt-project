@@ -131,6 +131,44 @@ export const absencesApi = {
     unwrap(await apiFetch(`/absences/${id}/justifier`, { method: 'POST', body: { motif } })),
 }
 
+export const statistiquesApi = {
+  get: (params) => apiFetch(`/statistiques${buildQuery(params)}`),
+}
+
+export const rapportsApi = {
+  export: async ({ type, format, ...filters }) => {
+    const qs = buildQuery({ type, format, ...filters })
+    const token = getToken()
+    const res = await fetch(`${API_URL}/rapports/export${qs}`, {
+      method: 'GET',
+      headers: {
+        Accept: format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
+    if (!res.ok) {
+      const text = await res.text()
+      let msg = `Erreur ${res.status}`
+      try { msg = JSON.parse(text)?.message || msg } catch { /* ignore */ }
+      throw new Error(msg)
+    }
+    const blob = await res.blob()
+    const cd = res.headers.get('Content-Disposition') || ''
+    const match = cd.match(/filename="?([^"]+)"?/i)
+    const stamp = new Date().toISOString().slice(0, 10)
+    const ext = format === 'pdf' ? 'pdf' : 'xlsx'
+    const filename = match?.[1] || `rapport_${type}_${stamp}.${ext}`
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
+}
+
 export const notificationsApi = {
   list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
   unreadCount: async () => {

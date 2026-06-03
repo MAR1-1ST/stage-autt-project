@@ -17,6 +17,11 @@ class ServiceController extends Controller
             ->when($request->filled('division_id'), function ($query) use ($request) {
                 $query->where('division_id', $request->integer('division_id'));
             })
+            ->when($request->filled('departement_id'), function ($query) use ($request) {
+                $query->whereHas('division', function ($q) use ($request) {
+                    $q->where('departement_id', $request->integer('departement_id'));
+                });
+            })
             ->orderBy('nom')
             ->get();
 

@@ -7,8 +7,10 @@ use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PointageController;
+use App\Http\Controllers\RapportController;
 use App\Http\Controllers\RetardController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\StatistiqueController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +63,11 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/retards/{retard}/justifier', [RetardController::class, 'justifier']);
             Route::post('/absences', [AbsenceController::class, 'store']);
             Route::post('/absences/{absence}/justifier', [AbsenceController::class, 'justifier']);
+        });
+
+        Route::middleware('permission:reports.generate')->group(function () {
+            Route::get('/statistiques', [StatistiqueController::class, 'index']);
+            Route::get('/rapports/export', [RapportController::class, 'export']);
         });
 
         Route::get('/notifications', [NotificationController::class, 'index']);
