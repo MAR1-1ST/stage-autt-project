@@ -11,6 +11,7 @@ import Pointage from './pages/Pointage'
 import Absences from './pages/Absences'
 import Notifications from './pages/Notifications'
 import Rapports from './pages/Rapports'
+import Logs from './pages/Logs'
 import EnConstruction from './pages/EnConstruction'
 
 export default function App() {
@@ -44,7 +45,7 @@ export default function App() {
             <Route path="/absences" element={<Absences />} />
             <Route path="/structure" element={<Structure />} />
             <Route path="/rapports" element={<Rapports />} />
-            <Route path="/logs" element={<EnConstruction title="Logs" />} />
+            <Route path="/logs" element={<Logs />} />
             <Route path="/parametres" element={<EnConstruction title="Paramètres" />} />
           </Route>
 

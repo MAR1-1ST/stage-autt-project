@@ -169,6 +169,11 @@ export const rapportsApi = {
   },
 }
 
+export const logsApi = {
+  list: ({ search, user_id, action, entite, date_debut, date_fin, page } = {}) =>
+    apiFetch(`/logs${buildQuery({ search, user_id, action, entite, date_debut, date_fin, page })}`),
+}
+
 export const notificationsApi = {
   list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
   unreadCount: async () => {

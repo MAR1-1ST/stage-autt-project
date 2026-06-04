@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemandeCongeController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DivisionController;
+use App\Http\Controllers\LogActiviteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\RapportController;
@@ -68,6 +69,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('permission:reports.generate')->group(function () {
             Route::get('/statistiques', [StatistiqueController::class, 'index']);
             Route::get('/rapports/export', [RapportController::class, 'export']);
+        });
+
+        Route::middleware('permission:logs.view')->group(function () {
+            Route::get('/logs', [LogActiviteController::class, 'index']);
         });
 
         Route::get('/notifications', [NotificationController::class, 'index']);

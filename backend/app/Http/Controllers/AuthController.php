@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Models\LogActivite;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,14 @@ class AuthController extends Controller
 
         $token = $user->createToken('spa')->plainTextToken;
 
+        LogActivite::create([
+            'user_id' => $user->id,
+            'action'  => 'login',
+            'entite'  => 'Auth',
+            'details' => 'Connexion',
+            'ip'      => $request->ip(),
+        ]);
+
         return response()->json([
             'token' => $token,
             'user'  => new UserResource($user),
@@ -45,6 +54,14 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        LogActivite::create([
+            'user_id' => $request->user()->id,
+            'action'  => 'logout',
+            'entite'  => 'Auth',
+            'details' => 'Déconnexion',
+            'ip'      => $request->ip(),
+        ]);
+
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
