@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { notificationsApi } from '../api/client'
 
 export default function Notifications() {
+  const { t } = useTranslation()
   const [items, setItems] = useState([])
   const [meta, setMeta] = useState(null)
   const [page, setPage] = useState(1)
@@ -52,8 +54,7 @@ export default function Notifications() {
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-poppins text-2xl text-text">Notifications</h1>
-          <p className="text-muted text-sm">Activité récente et demandes à traiter.</p>
+          <h1 className="font-poppins text-2xl text-text">{t('notifications.titre')}</h1>
         </div>
         <button
           type="button"
@@ -61,7 +62,7 @@ export default function Notifications() {
           disabled={!hasUnread}
           className="inline-flex items-center gap-2 bg-chip text-text rounded-lg px-3 py-2 text-sm font-medium hover:bg-bg disabled:opacity-50"
         >
-          <CheckCheck size={16} /> Tout marquer comme lu
+          <CheckCheck size={16} /> {t('notifications.tout_lu')}
         </button>
       </div>
 
@@ -71,10 +72,10 @@ export default function Notifications() {
 
       <div className="bg-surface rounded-card overflow-hidden">
         {loading && (
-          <p className="text-muted text-sm py-8 text-center">Chargement…</p>
+          <p className="text-muted text-sm py-8 text-center">{t('common.loading')}</p>
         )}
         {!loading && items.length === 0 && (
-          <p className="text-muted text-sm py-8 text-center">Aucune notification.</p>
+          <p className="text-muted text-sm py-8 text-center">{t('notifications.aucune')}</p>
         )}
         {!loading && items.length > 0 && (
           <ul className="divide-y divide-bg">
@@ -114,7 +115,7 @@ export default function Notifications() {
             onClick={() => setPage((p) => p - 1)}
             className="bg-surface text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
           >
-            Précédent
+            {t('common.precedent')}
           </button>
           <span className="text-muted text-sm">
             Page {meta.current_page} / {meta.last_page}
@@ -125,7 +126,7 @@ export default function Notifications() {
             onClick={() => setPage((p) => p + 1)}
             className="bg-surface text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
           >
-            Suivant
+            {t('common.suivant')}
           </button>
         </div>
       )}

@@ -1,0 +1,145 @@
+{
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "add": "إضافة",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "search": "بحث",
+    "filter": "تصفية",
+    "loading": "جارٍ التحميل…",
+    "confirm": "تأكيد",
+    "all": "الكل",
+    "actifs": "النشطون",
+    "inactifs": "غير النشطين",
+    "precedent": "السابق",
+    "suivant": "التالي",
+    "aucun_resultat": "لا توجد نتائج",
+    "comment": "تعليق"
+  },
+  "sections": {
+    "principal": "الرئيسية",
+    "gestion": "الإدارة",
+    "organisation": "التنظيم"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "notifications": "الإشعارات",
+    "calendrier": "التقويم",
+    "employes": "الموظفون",
+    "conges": "الإجازات",
+    "pointage": "تسجيل الحضور",
+    "absences": "الغياب والتأخير",
+    "structure": "الهيكل التنظيمي",
+    "rapports": "التقارير",
+    "logs": "سجل النشاط",
+    "parametres": "الإعدادات"
+  },
+  "topbar": {
+    "search": "البحث عن موظف…",
+    "logout": "تسجيل الخروج"
+  },
+  "auth": {
+    "login_title": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "login_button": "تسجيل الدخول",
+    "invalid": "بيانات الدخول غير صحيحة",
+    "change_title": "تغيير كلمة المرور",
+    "current": "كلمة المرور الحالية",
+    "new": "كلمة المرور الجديدة",
+    "confirm": "تأكيد كلمة المرور",
+    "update": "تحديث"
+  },
+  "fields": {
+    "matricule": "الرقم الوظيفي",
+    "nom": "النسب",
+    "prenom": "الاسم الشخصي",
+    "email": "البريد الإلكتروني",
+    "telephone": "الهاتف",
+    "date_embauche": "تاريخ التوظيف",
+    "role": "الدور",
+    "departement": "القسم",
+    "division": "الشعبة",
+    "service": "المصلحة",
+    "responsable": "المسؤول",
+    "motif": "السبب",
+    "type": "النوع",
+    "date_debut": "تاريخ البداية",
+    "date_fin": "تاريخ النهاية",
+    "periode": "الفترة",
+    "demandeur": "مقدم الطلب",
+    "date": "التاريخ",
+    "entree": "الدخول",
+    "sortie": "الخروج",
+    "statut": "الحالة"
+  },
+  "statut": {
+    "en_attente": "قيد الانتظار",
+    "approuvee": "موافق عليها",
+    "refusee": "مرفوضة",
+    "annulee": "ملغاة"
+  },
+  "type_conge": {
+    "annuel": "سنوية",
+    "maladie": "مرضية",
+    "exceptionnel": "استثنائية",
+    "maternite": "أمومة",
+    "sans_solde": "بدون أجر"
+  },
+  "dashboard": {
+    "greeting": "مرحباً، {{name}}",
+    "vue_ensemble": "نظرة عامة",
+    "mon_activite": "نشاطي",
+    "retards_auj": "التأخيرات اليوم",
+    "absences_auj": "الغياب اليوم",
+    "demandes_attente": "الطلبات المعلقة",
+    "total_employes": "إجمالي الموظفين",
+    "absences_mois": "الغياب (هذا الشهر)",
+    "retards_mois": "التأخيرات (هذا الشهر)",
+    "jours_conge_mois": "أيام الإجازة (هذا الشهر)",
+    "a_valider": "طلبات للموافقة",
+    "a_valider_sub": "طلب بانتظار قرارك",
+    "traiter": "معالجة الطلبات",
+    "pointage_jour": "تسجيل اليوم",
+    "mes_dernieres": "آخر طلباتي",
+    "conges_par_statut": "الإجازات حسب الحالة"
+  },
+  "pointage": {
+    "pas_pointe": "لم يتم التسجيل بعد",
+    "entre_a": "الدخول في {{time}}",
+    "sorti_a": "الخروج في {{time}}",
+    "journee_terminee": "انتهى اليوم",
+    "pointer_entree": "تسجيل الحضور",
+    "pointer_sortie": "تسجيل الانصراف",
+    "simuler_badge": "محاكاة البطاقة",
+    "historique": "السجل"
+  },
+  "conges": {
+    "mes_demandes": "طلباتي",
+    "a_valider": "للموافقة",
+    "toutes": "الكل",
+    "nouvelle": "طلب جديد",
+    "jours": "{{count}} يوم",
+    "approuver": "موافقة",
+    "refuser": "رفض",
+    "timeline": "تتبع المصادقة",
+    "niveau": "المستوى {{n}}",
+    "aucune_demande": "لا توجد طلبات"
+  },
+  "absences": {
+    "onglet_retards": "التأخيرات",
+    "onglet_absences": "الغياب",
+    "duree_min": "المدة (دقيقة)",
+    "justifie": "مبرر",
+    "justifier": "تبرير",
+    "justifiee": "مبررة",
+    "non_justifiee": "غير مبررة",
+    "ajouter_absence": "إضافة غياب"
+  },
+  "notifications": {
+    "titre": "الإشعارات",
+    "tout_lu": "تعليم الكل كمقروء",
+    "aucune": "لا توجد إشعارات"
+  }
+}

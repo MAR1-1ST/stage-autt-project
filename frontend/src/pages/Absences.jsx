@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus, Check } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { absencesApi, retardsApi, usersApi } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import Modal from '../components/Modal'
@@ -22,6 +23,7 @@ function Field({ label, error, children }) {
 }
 
 function YesNoBadge({ value }) {
+  const { t } = useTranslation()
   return (
     <span
       className={[
@@ -29,12 +31,13 @@ function YesNoBadge({ value }) {
         value ? 'bg-green-100 text-green-800' : 'bg-chip text-text/70',
       ].join(' ')}
     >
-      {value ? 'Justifié' : 'Non justifié'}
+      {value ? t('absences.justifie') : t('absences.non_justifiee')}
     </span>
   )
 }
 
 function TypeBadge({ type }) {
+  const { t } = useTranslation()
   const justified = type === 'justifiee'
   return (
     <span
@@ -43,12 +46,13 @@ function TypeBadge({ type }) {
         justified ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800',
       ].join(' ')}
     >
-      {justified ? 'Justifiée' : 'Non justifiée'}
+      {justified ? t('absences.justifiee') : t('absences.non_justifiee')}
     </span>
   )
 }
 
 function RetardsTab({ canManage, showUserCol }) {
+  const { t } = useTranslation()
   const [date, setDate] = useState('')
   const [justifie, setJustifie] = useState('')
   const [items, setItems] = useState([])
@@ -80,7 +84,7 @@ function RetardsTab({ canManage, showUserCol }) {
   useEffect(() => { setPage(1) }, [date, justifie])
 
   async function justifier(r) {
-    if (!window.confirm('Marquer ce retard comme justifié ?')) return
+    if (!window.confirm(t('absences.justifier') + ' ?')) return
     try {
       await retardsApi.justifier(r.id)
       await load()
@@ -103,9 +107,9 @@ function RetardsTab({ canManage, showUserCol }) {
           onChange={(e) => setJustifie(e.target.value)}
           className="bg-bg rounded-lg px-3 py-1.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
         >
-          <option value="">Tous</option>
-          <option value="true">Justifiés</option>
-          <option value="false">Non justifiés</option>
+          <option value="">{t('common.all')}</option>
+          <option value="true">{t('absences.justifiee')}</option>
+          <option value="false">{t('absences.non_justifiee')}</option>
         </select>
       </div>
 
@@ -116,40 +120,40 @@ function RetardsTab({ canManage, showUserCol }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-muted text-xs uppercase tracking-wide">
-              <th className="py-2 pr-3">Date</th>
-              {showUserCol && <th className="py-2 pr-3">Employé</th>}
-              <th className="py-2 pr-3">Durée</th>
-              <th className="py-2 pr-3">Statut</th>
-              {canManage && <th className="py-2 pr-3 text-right">Actions</th>}
+            <tr className="text-start text-muted text-xs uppercase tracking-wide">
+              <th className="py-2 pe-3 text-start">{t('fields.date')}</th>
+              {showUserCol && <th className="py-2 pe-3 text-start">{t('fields.prenom')}</th>}
+              <th className="py-2 pe-3 text-start">{t('absences.duree_min')}</th>
+              <th className="py-2 pe-3 text-start">{t('fields.statut')}</th>
+              {canManage && <th className="py-2 pe-3 text-end">{''}</th>}
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={5} className="py-6 text-center text-muted">Chargement…</td></tr>
+              <tr><td colSpan={5} className="py-6 text-center text-muted">{t('common.loading')}</td></tr>
             )}
             {!loading && items.length === 0 && (
-              <tr><td colSpan={5} className="py-6 text-center text-muted">Aucun retard.</td></tr>
+              <tr><td colSpan={5} className="py-6 text-center text-muted">{t('common.aucun_resultat')}</td></tr>
             )}
             {!loading && items.map((r) => (
               <tr key={r.id} className="border-t border-bg">
-                <td className="py-2.5 pr-3 text-text">{r.date}</td>
+                <td className="py-2.5 pe-3 text-text">{r.date}</td>
                 {showUserCol && (
-                  <td className="py-2.5 pr-3 text-text">
+                  <td className="py-2.5 pe-3 text-text">
                     {r.user ? `${r.user.prenom} ${r.user.nom}` : '—'}
                   </td>
                 )}
-                <td className="py-2.5 pr-3 font-poppins text-text">{r.duree_min} min</td>
-                <td className="py-2.5 pr-3"><YesNoBadge value={r.justifie} /></td>
+                <td className="py-2.5 pe-3 font-poppins text-text">{r.duree_min}</td>
+                <td className="py-2.5 pe-3"><YesNoBadge value={r.justifie} /></td>
                 {canManage && (
-                  <td className="py-2.5 pr-3 text-right">
+                  <td className="py-2.5 pe-3 text-end">
                     {!r.justifie && (
                       <button
                         type="button"
                         onClick={() => justifier(r)}
                         className="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 rounded-lg px-3 py-1.5"
                       >
-                        <Check size={14} /> Justifier
+                        <Check size={14} /> {t('absences.justifier')}
                       </button>
                     )}
                   </td>
@@ -168,6 +172,7 @@ function RetardsTab({ canManage, showUserCol }) {
 }
 
 function AbsencesTab({ canManage, showUserCol }) {
+  const { t } = useTranslation()
   const [date, setDate] = useState('')
   const [type, setType] = useState('')
   const [items, setItems] = useState([])
@@ -276,9 +281,9 @@ function AbsencesTab({ canManage, showUserCol }) {
             onChange={(e) => setType(e.target.value)}
             className="bg-bg rounded-lg px-3 py-1.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
           >
-            <option value="">Tous types</option>
-            <option value="justifiee">Justifiée</option>
-            <option value="non_justifiee">Non justifiée</option>
+            <option value="">{t('common.all')}</option>
+            <option value="justifiee">{t('absences.justifiee')}</option>
+            <option value="non_justifiee">{t('absences.non_justifiee')}</option>
           </select>
         </div>
         {canManage && (
@@ -287,7 +292,7 @@ function AbsencesTab({ canManage, showUserCol }) {
             onClick={openAdd}
             className="inline-flex items-center gap-2 bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90"
           >
-            <Plus size={16} /> Ajouter
+            <Plus size={16} /> {t('common.add')}
           </button>
         )}
       </div>
@@ -299,40 +304,40 @@ function AbsencesTab({ canManage, showUserCol }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-muted text-xs uppercase tracking-wide">
-              <th className="py-2 pr-3">Date</th>
-              {showUserCol && <th className="py-2 pr-3">Employé</th>}
-              <th className="py-2 pr-3">Type</th>
-              <th className="py-2 pr-3">Motif</th>
-              {canManage && <th className="py-2 pr-3 text-right">Actions</th>}
+            <tr className="text-start text-muted text-xs uppercase tracking-wide">
+              <th className="py-2 pe-3 text-start">{t('fields.date')}</th>
+              {showUserCol && <th className="py-2 pe-3 text-start">{t('fields.prenom')}</th>}
+              <th className="py-2 pe-3 text-start">{t('fields.type')}</th>
+              <th className="py-2 pe-3 text-start">{t('fields.motif')}</th>
+              {canManage && <th className="py-2 pe-3 text-end">{''}</th>}
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={5} className="py-6 text-center text-muted">Chargement…</td></tr>
+              <tr><td colSpan={5} className="py-6 text-center text-muted">{t('common.loading')}</td></tr>
             )}
             {!loading && items.length === 0 && (
-              <tr><td colSpan={5} className="py-6 text-center text-muted">Aucune absence.</td></tr>
+              <tr><td colSpan={5} className="py-6 text-center text-muted">{t('common.aucun_resultat')}</td></tr>
             )}
             {!loading && items.map((a) => (
               <tr key={a.id} className="border-t border-bg">
-                <td className="py-2.5 pr-3 text-text">{a.date}</td>
+                <td className="py-2.5 pe-3 text-text">{a.date}</td>
                 {showUserCol && (
-                  <td className="py-2.5 pr-3 text-text">
+                  <td className="py-2.5 pe-3 text-text">
                     {a.user ? `${a.user.prenom} ${a.user.nom}` : '—'}
                   </td>
                 )}
-                <td className="py-2.5 pr-3"><TypeBadge type={a.type} /></td>
-                <td className="py-2.5 pr-3 text-text">{a.motif ?? '—'}</td>
+                <td className="py-2.5 pe-3"><TypeBadge type={a.type} /></td>
+                <td className="py-2.5 pe-3 text-text">{a.motif ?? '—'}</td>
                 {canManage && (
-                  <td className="py-2.5 pr-3 text-right">
+                  <td className="py-2.5 pe-3 text-end">
                     {a.type !== 'justifiee' && (
                       <button
                         type="button"
                         onClick={() => openJustify(a)}
                         className="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 rounded-lg px-3 py-1.5"
                       >
-                        <Check size={14} /> Justifier
+                        <Check size={14} /> {t('absences.justifier')}
                       </button>
                     )}
                   </td>
@@ -349,18 +354,18 @@ function AbsencesTab({ canManage, showUserCol }) {
 
       <Modal
         open={addOpen}
-        title="Ajouter une absence"
+        title={t('absences.ajouter_absence')}
         onClose={() => setAddOpen(false)}
         onSubmit={submitAdd}
         submitting={addSubmitting}
       >
-        <Field label="Employé" error={addErrors.user_id?.[0]}>
+        <Field label={t('fields.prenom')} error={addErrors.user_id?.[0]}>
           <select
             value={addForm.user_id}
             onChange={(e) => setAddForm((f) => ({ ...f, user_id: e.target.value }))}
             className={baseInput}
           >
-            <option value="">— choisir —</option>
+            <option value="">—</option>
             {users.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.prenom} {u.nom} ({u.matricule})
@@ -368,7 +373,7 @@ function AbsencesTab({ canManage, showUserCol }) {
             ))}
           </select>
         </Field>
-        <Field label="Date" error={addErrors.date?.[0]}>
+        <Field label={t('fields.date')} error={addErrors.date?.[0]}>
           <input
             type="date"
             value={addForm.date}
@@ -376,17 +381,17 @@ function AbsencesTab({ canManage, showUserCol }) {
             className={baseInput}
           />
         </Field>
-        <Field label="Type" error={addErrors.type?.[0]}>
+        <Field label={t('fields.type')} error={addErrors.type?.[0]}>
           <select
             value={addForm.type}
             onChange={(e) => setAddForm((f) => ({ ...f, type: e.target.value }))}
             className={baseInput}
           >
-            <option value="non_justifiee">Non justifiée</option>
-            <option value="justifiee">Justifiée</option>
+            <option value="non_justifiee">{t('absences.non_justifiee')}</option>
+            <option value="justifiee">{t('absences.justifiee')}</option>
           </select>
         </Field>
-        <Field label="Motif (optionnel)" error={addErrors.motif?.[0]}>
+        <Field label={t('fields.motif')} error={addErrors.motif?.[0]}>
           <textarea
             value={addForm.motif}
             onChange={(e) => setAddForm((f) => ({ ...f, motif: e.target.value }))}
@@ -398,16 +403,16 @@ function AbsencesTab({ canManage, showUserCol }) {
 
       <Modal
         open={!!justifyTarget}
-        title="Justifier l'absence"
+        title={t('absences.justifier')}
         onClose={() => setJustifyTarget(null)}
         onSubmit={submitJustify}
         submitting={justifySubmitting}
-        submitLabel="Justifier"
+        submitLabel={t('absences.justifier')}
       >
         {justifyErr && (
           <div className="bg-primary-soft text-primary rounded-lg px-3 py-2 text-sm">{justifyErr}</div>
         )}
-        <Field label="Motif">
+        <Field label={t('fields.motif')}>
           <textarea
             value={justifyMotif}
             onChange={(e) => setJustifyMotif(e.target.value)}
@@ -422,6 +427,7 @@ function AbsencesTab({ canManage, showUserCol }) {
 }
 
 function Pagination({ page, meta, setPage }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-center gap-2">
       <button
@@ -430,7 +436,7 @@ function Pagination({ page, meta, setPage }) {
         onClick={() => setPage((p) => p - 1)}
         className="bg-bg text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
       >
-        Précédent
+        {t('common.precedent')}
       </button>
       <span className="text-muted text-sm">Page {meta.current_page} / {meta.last_page}</span>
       <button
@@ -439,7 +445,7 @@ function Pagination({ page, meta, setPage }) {
         onClick={() => setPage((p) => p + 1)}
         className="bg-bg text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
       >
-        Suivant
+        {t('common.suivant')}
       </button>
     </div>
   )
@@ -447,35 +453,35 @@ function Pagination({ page, meta, setPage }) {
 
 export default function Absences() {
   const { user } = useAuth()
+  const { t } = useTranslation()
   const canManage = hasRole(user, 'Admin') || hasRole(user, 'RH')
   const showUserCol = canManage || hasRole(user, 'Responsable')
 
   const [tab, setTab] = useState('retards')
 
   const tabs = useMemo(() => ([
-    { key: 'retards', label: 'Retards' },
-    { key: 'absences', label: 'Absences' },
-  ]), [])
+    { key: 'retards', label: t('absences.onglet_retards') },
+    { key: 'absences', label: t('absences.onglet_absences') },
+  ]), [t])
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-poppins text-2xl text-text">Absences & Retards</h1>
-        <p className="text-muted text-sm">Suivi des retards et des absences.</p>
+        <h1 className="font-poppins text-2xl text-text">{t('nav.absences')}</h1>
       </div>
 
       <div className="bg-surface rounded-full p-1 flex w-fit">
-        {tabs.map((t) => (
+        {tabs.map((tabItem) => (
           <button
-            key={t.key}
+            key={tabItem.key}
             type="button"
-            onClick={() => setTab(t.key)}
+            onClick={() => setTab(tabItem.key)}
             className={[
               'px-4 py-1.5 rounded-full text-sm font-medium transition-colors',
-              tab === t.key ? 'bg-primary text-white' : 'text-text/70 hover:text-text',
+              tab === tabItem.key ? 'bg-primary text-white' : 'text-text/70 hover:text-text',
             ].join(' ')}
           >
-            {t.label}
+            {tabItem.label}
           </button>
         ))}
       </div>

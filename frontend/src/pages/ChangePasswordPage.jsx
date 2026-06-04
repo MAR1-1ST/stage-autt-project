@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
+import LangSwitcher from '../components/LangSwitcher'
 
 export default function ChangePasswordPage() {
   const { changePassword } = useAuth()
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -15,7 +18,7 @@ export default function ChangePasswordPage() {
     e.preventDefault()
     setError('')
     if (next !== confirm) {
-      setError('La confirmation ne correspond pas.')
+      setError(t('auth.confirm'))
       return
     }
     setSubmitting(true)
@@ -23,22 +26,25 @@ export default function ChangePasswordPage() {
       await changePassword(current, next)
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err.message || 'Erreur lors du changement de mot de passe')
+      setError(err.message || '')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg font-inter">
+    <div className="min-h-screen flex items-center justify-center bg-bg font-inter relative">
+      <div className="absolute top-4 end-4">
+        <LangSwitcher />
+      </div>
       <form onSubmit={onSubmit} className="bg-surface rounded-card p-8 w-full max-w-sm shadow-sm">
         <div className="mb-6 text-center">
           <div className="font-poppins font-bold text-3xl text-primary">AUTT</div>
-          <div className="text-muted text-sm mt-1">Nouveau mot de passe</div>
+          <div className="text-muted text-sm mt-1">{t('auth.change_title')}</div>
         </div>
 
         <label className="block mb-3">
-          <span className="text-sm text-muted">Mot de passe actuel</span>
+          <span className="text-sm text-muted">{t('auth.current')}</span>
           <input
             type="password"
             value={current}
@@ -49,7 +55,7 @@ export default function ChangePasswordPage() {
         </label>
 
         <label className="block mb-3">
-          <span className="text-sm text-muted">Nouveau mot de passe</span>
+          <span className="text-sm text-muted">{t('auth.new')}</span>
           <input
             type="password"
             value={next}
@@ -61,7 +67,7 @@ export default function ChangePasswordPage() {
         </label>
 
         <label className="block mb-4">
-          <span className="text-sm text-muted">Confirmer</span>
+          <span className="text-sm text-muted">{t('auth.confirm')}</span>
           <input
             type="password"
             value={confirm}
@@ -79,7 +85,7 @@ export default function ChangePasswordPage() {
           disabled={submitting}
           className="w-full bg-primary text-white rounded-lg py-2.5 font-medium hover:opacity-90 disabled:opacity-50"
         >
-          {submitting ? 'Enregistrement…' : 'Mettre à jour'}
+          {submitting ? t('common.loading') : t('auth.update')}
         </button>
       </form>
     </div>

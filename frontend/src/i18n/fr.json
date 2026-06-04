@@ -1,0 +1,145 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "loading": "Chargement…",
+    "confirm": "Confirmer",
+    "all": "Tous",
+    "actifs": "Actifs",
+    "inactifs": "Inactifs",
+    "precedent": "Précédent",
+    "suivant": "Suivant",
+    "aucun_resultat": "Aucun résultat",
+    "comment": "Commentaire"
+  },
+  "sections": {
+    "principal": "Principal",
+    "gestion": "Gestion",
+    "organisation": "Organisation"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "notifications": "Notifications",
+    "calendrier": "Calendrier",
+    "employes": "Employés",
+    "conges": "Congés",
+    "pointage": "Pointage",
+    "absences": "Absences & Retards",
+    "structure": "Structure",
+    "rapports": "Rapports",
+    "logs": "Journaux d'activité",
+    "parametres": "Paramètres"
+  },
+  "topbar": {
+    "search": "Rechercher un employé…",
+    "logout": "Déconnexion"
+  },
+  "auth": {
+    "login_title": "Connexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "login_button": "Se connecter",
+    "invalid": "Identifiants invalides",
+    "change_title": "Changer le mot de passe",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le mot de passe",
+    "update": "Mettre à jour"
+  },
+  "fields": {
+    "matricule": "Matricule",
+    "nom": "Nom",
+    "prenom": "Prénom",
+    "email": "Email",
+    "telephone": "Téléphone",
+    "date_embauche": "Date d'embauche",
+    "role": "Rôle",
+    "departement": "Département",
+    "division": "Division",
+    "service": "Service",
+    "responsable": "Responsable",
+    "motif": "Motif",
+    "type": "Type",
+    "date_debut": "Date de début",
+    "date_fin": "Date de fin",
+    "periode": "Période",
+    "demandeur": "Demandeur",
+    "date": "Date",
+    "entree": "Entrée",
+    "sortie": "Sortie",
+    "statut": "Statut"
+  },
+  "statut": {
+    "en_attente": "En attente",
+    "approuvee": "Approuvée",
+    "refusee": "Refusée",
+    "annulee": "Annulée"
+  },
+  "type_conge": {
+    "annuel": "Annuel",
+    "maladie": "Maladie",
+    "exceptionnel": "Exceptionnel",
+    "maternite": "Maternité",
+    "sans_solde": "Sans solde"
+  },
+  "dashboard": {
+    "greeting": "Bonjour, {{name}}",
+    "vue_ensemble": "Vue d'ensemble",
+    "mon_activite": "Mon activité",
+    "retards_auj": "Retards aujourd'hui",
+    "absences_auj": "Absences aujourd'hui",
+    "demandes_attente": "Demandes en attente",
+    "total_employes": "Total employés",
+    "absences_mois": "Absences (mois)",
+    "retards_mois": "Retards (mois)",
+    "jours_conge_mois": "Jours de congé (mois)",
+    "a_valider": "Demandes à valider",
+    "a_valider_sub": "demande(s) en attente de votre décision",
+    "traiter": "Traiter les demandes",
+    "pointage_jour": "Pointage du jour",
+    "mes_dernieres": "Mes dernières demandes",
+    "conges_par_statut": "Congés par statut"
+  },
+  "pointage": {
+    "pas_pointe": "Pas encore pointé",
+    "entre_a": "Entré à {{time}}",
+    "sorti_a": "Sorti à {{time}}",
+    "journee_terminee": "Journée terminée",
+    "pointer_entree": "Pointer l'entrée",
+    "pointer_sortie": "Pointer la sortie",
+    "simuler_badge": "Simuler un badge",
+    "historique": "Historique"
+  },
+  "conges": {
+    "mes_demandes": "Mes demandes",
+    "a_valider": "À valider",
+    "toutes": "Toutes",
+    "nouvelle": "Nouvelle demande",
+    "jours": "{{count}} jours",
+    "approuver": "Approuver",
+    "refuser": "Refuser",
+    "timeline": "Suivi de validation",
+    "niveau": "Niveau {{n}}",
+    "aucune_demande": "Aucune demande"
+  },
+  "absences": {
+    "onglet_retards": "Retards",
+    "onglet_absences": "Absences",
+    "duree_min": "Durée (min)",
+    "justifie": "Justifié",
+    "justifier": "Justifier",
+    "justifiee": "Justifiée",
+    "non_justifiee": "Non justifiée",
+    "ajouter_absence": "Ajouter une absence"
+  },
+  "notifications": {
+    "titre": "Notifications",
+    "tout_lu": "Tout marquer comme lu",
+    "aucune": "Aucune notification"
+  }
+}

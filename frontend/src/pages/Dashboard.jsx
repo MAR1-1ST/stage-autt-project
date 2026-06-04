@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   PieChart,
   Pie,
@@ -25,13 +26,6 @@ import { dashboardApi, pointageApi } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { StatutBadge } from '../components/DemandeDetail'
 
-const STATUT_LABELS = {
-  en_attente: 'En attente',
-  approuvee: 'Approuvée',
-  refusee: 'Refusée',
-  annulee: 'Annulée',
-}
-
 const STATUT_COLORS = {
   en_attente: '#F59E0B',
   approuvee: '#22C55E',
@@ -39,13 +33,15 @@ const STATUT_COLORS = {
   annulee: '#9CA3AF',
 }
 
-function formatDateLong(d) {
-  return d.toLocaleDateString('fr-FR', {
+const NAME_MARKER = '__NAME__'
+
+function formatDateLong(d, lang) {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'fr-FR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  })
+  }).format(d)
 }
 
 function KpiCard({ icon: Icon, label, value }) {
@@ -70,6 +66,7 @@ function unwrapList(value) {
 export default function Dashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -95,21 +92,21 @@ export default function Dashboard() {
 
   const pointageStatus = useMemo(() => {
     if (!pointageJour) {
-      return { label: 'Pas encore pointé', action: "Pointer l'entrée", canPoint: true }
+      return { label: t('pointage.pas_pointe'), action: t('pointage.pointer_entree'), canPoint: true }
     }
     if (pointageJour.heure_entree && !pointageJour.heure_sortie) {
       return {
-        label: `Entré à ${pointageJour.heure_entree}`,
-        action: 'Pointer la sortie',
+        label: t('pointage.entre_a', { time: pointageJour.heure_entree }),
+        action: t('pointage.pointer_sortie'),
         canPoint: true,
       }
     }
     return {
-      label: `Sorti à ${pointageJour.heure_sortie}`,
-      action: 'Journée terminée',
+      label: t('pointage.sorti_a', { time: pointageJour.heure_sortie }),
+      action: t('pointage.journee_terminee'),
       canPoint: false,
     }
-  }, [pointageJour])
+  }, [pointageJour, t])
 
   async function handlePointer() {
     if (!pointageStatus.canPoint) return
@@ -132,16 +129,16 @@ export default function Dashboard() {
   const statutPie = useMemo(() => {
     if (!data?.conges_par_statut) return []
     return Object.entries(data.conges_par_statut).map(([k, v]) => ({
-      name: STATUT_LABELS[k] ?? k,
+      name: t(`statut.${k}`, k),
       value: v,
       key: k,
     }))
-  }, [data])
+  }, [data, t])
 
   if (loading) {
     return (
       <div className="bg-surface rounded-card p-8 text-center text-muted flex items-center justify-center gap-2">
-        <Loader2 size={16} className="animate-spin" /> Chargement…
+        <Loader2 size={16} className="animate-spin" /> {t('common.loading')}
       </div>
     )
   }
@@ -156,39 +153,42 @@ export default function Dashboard() {
 
   const mesStats = data?.mes_stats ?? {}
   const global = data?.global
+  const [greetBefore, greetAfter] = t('dashboard.greeting', { name: NAME_MARKER }).split(NAME_MARKER)
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-poppins text-2xl text-text">
-          Bonjour, <span className="text-primary">{user?.prenom}</span>
+          {greetBefore}
+          <span className="text-primary">{user?.prenom}</span>
+          {greetAfter}
         </h1>
-        <p className="text-muted text-sm capitalize">{formatDateLong(new Date())}</p>
+        <p className="text-muted text-sm capitalize">{formatDateLong(new Date(), i18n.language)}</p>
       </div>
 
       {global && (
         <section className="space-y-3">
           <h2 className="font-poppins text-sm text-muted uppercase tracking-wide">
-            Vue d'ensemble
+            {t('dashboard.vue_ensemble')}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <KpiCard icon={Users} label="Total employés" value={global.total_employes} />
-            <KpiCard icon={Hourglass} label="Demandes en attente" value={global.demandes_en_attente} />
-            <KpiCard icon={CalendarX} label="Absences aujourd'hui" value={global.absences_aujourdhui} />
-            <KpiCard icon={AlertTriangle} label="Retards aujourd'hui" value={global.retards_aujourdhui} />
+            <KpiCard icon={Users} label={t('dashboard.total_employes')} value={global.total_employes} />
+            <KpiCard icon={Hourglass} label={t('dashboard.demandes_attente')} value={global.demandes_en_attente} />
+            <KpiCard icon={CalendarX} label={t('dashboard.absences_auj')} value={global.absences_aujourdhui} />
+            <KpiCard icon={AlertTriangle} label={t('dashboard.retards_auj')} value={global.retards_aujourdhui} />
           </div>
         </section>
       )}
 
       <section className="space-y-3">
         <h2 className="font-poppins text-sm text-muted uppercase tracking-wide">
-          Mon activité
+          {t('dashboard.mon_activite')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <KpiCard icon={Hourglass} label="Demandes en attente" value={mesStats.demandes_en_attente} />
-          <KpiCard icon={CalendarCheck} label="Jours de congé (mois)" value={mesStats.jours_approuves_mois} />
-          <KpiCard icon={AlertTriangle} label="Retards (mois)" value={mesStats.retards_mois} />
-          <KpiCard icon={CalendarX} label="Absences (mois)" value={mesStats.absences_mois} />
+          <KpiCard icon={Hourglass} label={t('dashboard.demandes_attente')} value={mesStats.demandes_en_attente} />
+          <KpiCard icon={CalendarCheck} label={t('dashboard.jours_conge_mois')} value={mesStats.jours_approuves_mois} />
+          <KpiCard icon={AlertTriangle} label={t('dashboard.retards_mois')} value={mesStats.retards_mois} />
+          <KpiCard icon={CalendarX} label={t('dashboard.absences_mois')} value={mesStats.absences_mois} />
         </div>
       </section>
 
@@ -196,16 +196,16 @@ export default function Dashboard() {
         <div className="bg-surface rounded-card p-5 flex flex-col">
           <h3 className="font-poppins text-base text-text mb-3 flex items-center gap-2">
             <Clock size={18} className="text-primary" />
-            Pointage du jour
+            {t('dashboard.pointage_jour')}
           </h3>
           <div className="font-poppins text-2xl text-text">{pointageStatus.label}</div>
           <div className="mt-2 flex items-center gap-4 text-sm">
             <div>
-              <span className="text-muted">Entrée : </span>
+              <span className="text-muted">{t('fields.entree')} : </span>
               <span className="font-poppins text-text">{pointageJour?.heure_entree ?? '—'}</span>
             </div>
             <div>
-              <span className="text-muted">Sortie : </span>
+              <span className="text-muted">{t('fields.sortie')} : </span>
               <span className="font-poppins text-text">{pointageJour?.heure_sortie ?? '—'}</span>
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function Dashboard() {
               to="/conges"
               className="inline-flex items-center gap-2 bg-chip text-text rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90"
             >
-              <Plus size={14} /> Nouvelle demande
+              <Plus size={14} /> {t('conges.nouvelle')}
             </Link>
           </div>
         </div>
@@ -236,30 +236,30 @@ export default function Dashboard() {
           <div className="bg-surface rounded-card p-5 flex flex-col">
             <h3 className="font-poppins text-base text-text mb-3 flex items-center gap-2">
               <CheckCircle2 size={18} className="text-primary" />
-              Demandes à valider
+              {t('dashboard.a_valider')}
             </h3>
             <div className="font-poppins text-3xl text-primary">
               {data.a_valider_count}
             </div>
             <p className="text-muted text-sm">
-              demande{data.a_valider_count > 1 ? 's' : ''} en attente de votre décision
+              {t('dashboard.a_valider_sub')}
             </p>
 
             {aValider.length === 0 ? (
-              <p className="text-muted text-sm mt-4">Aucune demande à traiter.</p>
+              <p className="text-muted text-sm mt-4">{t('conges.aucune_demande')}</p>
             ) : (
               <ul className="mt-4 divide-y divide-bg flex-1">
                 {aValider.map((d) => (
                   <li key={d.id} className="py-2.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-poppins text-text text-sm capitalize">{d.type}</span>
+                      <span className="font-poppins text-text text-sm">{t(`type_conge.${d.type}`, d.type)}</span>
                       <span className="text-muted text-xs">·</span>
                       <span className="text-text text-sm">
                         {d.user ? `${d.user.prenom} ${d.user.nom}` : '—'}
                       </span>
                     </div>
                     <div className="text-xs text-muted mt-0.5">
-                      {d.date_debut} → {d.date_fin} · {d.nb_jours} jour{d.nb_jours > 1 ? 's' : ''}
+                      {d.date_debut} → {d.date_fin} · {t('conges.jours', { count: d.nb_jours })}
                     </div>
                   </li>
                 ))}
@@ -272,7 +272,7 @@ export default function Dashboard() {
                 onClick={() => navigate('/conges')}
                 className="inline-flex items-center gap-2 bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90"
               >
-                Traiter les demandes <ArrowRight size={14} />
+                {t('dashboard.traiter')} <ArrowRight size={14} />
               </button>
             </div>
           </div>
@@ -282,21 +282,21 @@ export default function Dashboard() {
       <div className="bg-surface rounded-card p-5">
         <h3 className="font-poppins text-base text-text mb-3 flex items-center gap-2">
           <Calendar size={18} className="text-primary" />
-          Mes dernières demandes
+          {t('dashboard.mes_dernieres')}
         </h3>
         {mesDemandes.length === 0 ? (
-          <p className="text-muted text-sm">Aucune demande pour le moment.</p>
+          <p className="text-muted text-sm">{t('conges.aucune_demande')}</p>
         ) : (
           <ul className="divide-y divide-bg">
             {mesDemandes.map((d) => (
               <li key={d.id} className="py-3 flex items-center gap-3 flex-wrap">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-poppins text-text capitalize">{d.type}</span>
+                    <span className="font-poppins text-text">{t(`type_conge.${d.type}`, d.type)}</span>
                     <StatutBadge statut={d.statut} />
                   </div>
                   <div className="text-xs text-muted mt-0.5">
-                    {d.date_debut} → {d.date_fin} · {d.nb_jours} jour{d.nb_jours > 1 ? 's' : ''}
+                    {d.date_debut} → {d.date_fin} · {t('conges.jours', { count: d.nb_jours })}
                   </div>
                 </div>
               </li>
@@ -307,7 +307,7 @@ export default function Dashboard() {
 
       {statutPie.length > 0 && (
         <div className="bg-surface rounded-card p-5">
-          <h3 className="font-poppins text-base text-text mb-4">Congés par statut</h3>
+          <h3 className="font-poppins text-base text-text mb-4">{t('dashboard.conges_par_statut')}</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

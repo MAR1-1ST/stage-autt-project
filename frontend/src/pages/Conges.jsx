@@ -1,25 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus, Check, X, Ban } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { congesApi } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import Modal from '../components/Modal'
 import DemandeDetail, { StatutBadge } from '../components/DemandeDetail'
 
-const TYPES = [
-  { value: 'annuel',      label: 'Annuel' },
-  { value: 'maladie',     label: 'Maladie' },
-  { value: 'exceptionnel',label: 'Exceptionnel' },
-  { value: 'maternite',   label: 'Maternité' },
-  { value: 'sans_solde',  label: 'Sans solde' },
-]
-
-const STATUTS = [
-  { value: '',           label: 'Tous statuts' },
-  { value: 'en_attente', label: 'En attente' },
-  { value: 'approuvee',  label: 'Approuvée' },
-  { value: 'refusee',    label: 'Refusée' },
-  { value: 'annulee',    label: 'Annulée' },
-]
+const TYPE_VALUES = ['annuel', 'maladie', 'exceptionnel', 'maternite', 'sans_solde']
+const STATUT_VALUES = ['en_attente', 'approuvee', 'refusee', 'annulee']
 
 function hasPerm(user, perm) {
   return user?.permissions?.includes(perm)
@@ -53,13 +41,14 @@ const baseInput =
 
 export default function Conges() {
   const { user } = useAuth()
+  const { t } = useTranslation()
 
   const tabs = useMemo(() => {
-    const t = [{ key: 'mine', label: 'Mes demandes' }]
-    if (hasPerm(user, 'conges.validate')) t.push({ key: 'to_validate', label: 'À valider' })
-    if (hasPerm(user, 'conges.view_all')) t.push({ key: 'all', label: 'Toutes' })
-    return t
-  }, [user])
+    const tabsArr = [{ key: 'mine', label: t('conges.mes_demandes') }]
+    if (hasPerm(user, 'conges.validate')) tabsArr.push({ key: 'to_validate', label: t('conges.a_valider') })
+    if (hasPerm(user, 'conges.view_all')) tabsArr.push({ key: 'all', label: t('conges.toutes') })
+    return tabsArr
+  }, [user, t])
 
   const [scope, setScope] = useState(tabs[0]?.key ?? 'mine')
   const [statut, setStatut] = useState('')
@@ -75,12 +64,12 @@ export default function Conges() {
   const [submitting, setSubmitting] = useState(false)
 
   const [detail, setDetail] = useState(null)
-  const [actionModal, setActionModal] = useState(null) // { kind: 'valider'|'refuser', demande }
+  const [actionModal, setActionModal] = useState(null)
   const [actionCommentaire, setActionCommentaire] = useState('')
   const [actionError, setActionError] = useState(null)
 
   useEffect(() => {
-    if (!tabs.find((t) => t.key === scope)) {
+    if (!tabs.find((tab) => tab.key === scope)) {
       setScope(tabs[0]?.key ?? 'mine')
     }
   }, [tabs, scope])
@@ -159,7 +148,7 @@ export default function Conges() {
   }
 
   async function annuler(demande) {
-    if (!window.confirm('Annuler cette demande ?')) return
+    if (!window.confirm(t('common.confirm') + ' ?')) return
     try {
       await congesApi.annuler(demande.id)
       await load()
@@ -182,8 +171,7 @@ export default function Conges() {
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-poppins text-2xl text-text">Congés</h1>
-          <p className="text-muted text-sm">Demandes de congé et validations.</p>
+          <h1 className="font-poppins text-2xl text-text">{t('nav.conges')}</h1>
         </div>
         {canCreate && (
           <button
@@ -191,24 +179,24 @@ export default function Conges() {
             onClick={openCreate}
             className="inline-flex items-center gap-2 bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90"
           >
-            <Plus size={16} /> Nouvelle demande
+            <Plus size={16} /> {t('conges.nouvelle')}
           </button>
         )}
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
         <div className="bg-surface rounded-full p-1 flex">
-          {tabs.map((t) => (
+          {tabs.map((tab) => (
             <button
-              key={t.key}
+              key={tab.key}
               type="button"
-              onClick={() => setScope(t.key)}
+              onClick={() => setScope(tab.key)}
               className={[
                 'px-4 py-1.5 rounded-full text-sm font-medium transition-colors',
-                scope === t.key ? 'bg-primary text-white' : 'text-text/70 hover:text-text',
+                scope === tab.key ? 'bg-primary text-white' : 'text-text/70 hover:text-text',
               ].join(' ')}
             >
-              {t.label}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -217,8 +205,9 @@ export default function Conges() {
           onChange={(e) => setStatut(e.target.value)}
           className="bg-surface rounded-full px-4 py-1.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
         >
-          {STATUTS.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
+          <option value="">{t('common.all')}</option>
+          {STATUT_VALUES.map((s) => (
+            <option key={s} value={s}>{t(`statut.${s}`)}</option>
           ))}
         </select>
       </div>
@@ -229,10 +218,10 @@ export default function Conges() {
 
       <div className="bg-surface rounded-card overflow-hidden">
         {loading && (
-          <p className="text-muted text-sm py-8 text-center">Chargement…</p>
+          <p className="text-muted text-sm py-8 text-center">{t('common.loading')}</p>
         )}
         {!loading && items.length === 0 && (
-          <p className="text-muted text-sm py-8 text-center">Aucune demande.</p>
+          <p className="text-muted text-sm py-8 text-center">{t('conges.aucune_demande')}</p>
         )}
         {!loading && items.length > 0 && (
           <ul className="divide-y divide-bg">
@@ -247,11 +236,11 @@ export default function Conges() {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-poppins text-text capitalize">{d.type}</span>
+                      <span className="font-poppins text-text">{t(`type_conge.${d.type}`, d.type)}</span>
                       <StatutBadge statut={d.statut} />
                     </div>
                     <div className="text-sm text-muted mt-1">
-                      {formatRange(d.date_debut, d.date_fin)} · {d.nb_jours} jour{d.nb_jours > 1 ? 's' : ''}
+                      {formatRange(d.date_debut, d.date_fin)} · {t('conges.jours', { count: d.nb_jours })}
                       {showRequester && d.user && (
                         <span> · {d.user.prenom} {d.user.nom}</span>
                       )}
@@ -265,14 +254,14 @@ export default function Conges() {
                           onClick={() => openAction('valider', d)}
                           className="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 rounded-lg px-3 py-1.5"
                         >
-                          <Check size={14} /> Approuver
+                          <Check size={14} /> {t('conges.approuver')}
                         </button>
                         <button
                           type="button"
                           onClick={() => openAction('refuser', d)}
                           className="inline-flex items-center gap-1 text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 rounded-lg px-3 py-1.5"
                         >
-                          <X size={14} /> Refuser
+                          <X size={14} /> {t('conges.refuser')}
                         </button>
                       </>
                     )}
@@ -282,7 +271,7 @@ export default function Conges() {
                         onClick={() => annuler(d)}
                         className="inline-flex items-center gap-1 text-xs font-medium bg-chip text-text hover:bg-bg rounded-lg px-3 py-1.5"
                       >
-                        <Ban size={14} /> Annuler
+                        <Ban size={14} /> {t('common.cancel')}
                       </button>
                     )}
                   </div>
@@ -301,7 +290,7 @@ export default function Conges() {
             onClick={() => setPage((p) => p - 1)}
             className="bg-surface text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
           >
-            Précédent
+            {t('common.precedent')}
           </button>
           <span className="text-muted text-sm">
             Page {meta.current_page} / {meta.last_page}
@@ -312,31 +301,31 @@ export default function Conges() {
             onClick={() => setPage((p) => p + 1)}
             className="bg-surface text-text rounded-lg px-3 py-1.5 text-sm disabled:opacity-50"
           >
-            Suivant
+            {t('common.suivant')}
           </button>
         </div>
       )}
 
       <Modal
         open={createOpen}
-        title="Nouvelle demande"
+        title={t('conges.nouvelle')}
         onClose={() => setCreateOpen(false)}
         onSubmit={submitCreate}
         submitting={submitting}
       >
-        <Field label="Type" error={formErrors.type?.[0]}>
+        <Field label={t('fields.type')} error={formErrors.type?.[0]}>
           <select
             value={form.type}
             onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
             className={baseInput}
           >
-            {TYPES.map((t) => (
-              <option key={t.value} value={t.value}>{t.label}</option>
+            {TYPE_VALUES.map((tv) => (
+              <option key={tv} value={tv}>{t(`type_conge.${tv}`)}</option>
             ))}
           </select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Du" error={formErrors.date_debut?.[0]}>
+          <Field label={t('fields.date_debut')} error={formErrors.date_debut?.[0]}>
             <input
               type="date"
               value={form.date_debut}
@@ -344,7 +333,7 @@ export default function Conges() {
               className={baseInput}
             />
           </Field>
-          <Field label="Au" error={formErrors.date_fin?.[0]}>
+          <Field label={t('fields.date_fin')} error={formErrors.date_fin?.[0]}>
             <input
               type="date"
               value={form.date_fin}
@@ -354,12 +343,11 @@ export default function Conges() {
           </Field>
         </div>
         <div className="text-muted text-sm">
-          Durée :{' '}
           <span className="text-text font-medium">
-            {previewJours} jour{previewJours > 1 ? 's' : ''}
+            {t('conges.jours', { count: previewJours })}
           </span>
         </div>
-        <Field label="Motif (optionnel)" error={formErrors.motif?.[0]}>
+        <Field label={t('fields.motif')} error={formErrors.motif?.[0]}>
           <textarea
             value={form.motif}
             onChange={(e) => setForm((f) => ({ ...f, motif: e.target.value }))}
@@ -377,14 +365,14 @@ export default function Conges() {
               onClick={() => openAction('refuser', detail)}
               className="inline-flex items-center gap-1 text-sm font-medium bg-red-100 text-red-800 hover:bg-red-200 rounded-lg px-3 py-2"
             >
-              <X size={14} /> Refuser
+              <X size={14} /> {t('conges.refuser')}
             </button>
             <button
               type="button"
               onClick={() => openAction('valider', detail)}
               className="inline-flex items-center gap-1 text-sm font-medium bg-green-100 text-green-800 hover:bg-green-200 rounded-lg px-3 py-2"
             >
-              <Check size={14} /> Approuver
+              <Check size={14} /> {t('conges.approuver')}
             </button>
           </div>
         )}
@@ -392,17 +380,17 @@ export default function Conges() {
 
       <Modal
         open={!!actionModal}
-        title={actionModal?.kind === 'valider' ? 'Approuver la demande' : 'Refuser la demande'}
+        title={actionModal?.kind === 'valider' ? t('conges.approuver') : t('conges.refuser')}
         onClose={() => setActionModal(null)}
         onSubmit={submitAction}
-        submitLabel={actionModal?.kind === 'valider' ? 'Approuver' : 'Refuser'}
+        submitLabel={actionModal?.kind === 'valider' ? t('conges.approuver') : t('conges.refuser')}
       >
         {actionError && (
           <div className="bg-primary-soft text-primary rounded-lg px-3 py-2 text-sm">
             {actionError}
           </div>
         )}
-        <Field label="Commentaire (optionnel)">
+        <Field label={t('common.comment')}>
           <textarea
             value={actionCommentaire}
             onChange={(e) => setActionCommentaire(e.target.value)}

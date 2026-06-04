@@ -14,8 +14,10 @@ import Rapports from './pages/Rapports'
 import Logs from './pages/Logs'
 import Employes from './pages/Employes'
 import EnConstruction from './pages/EnConstruction'
+import useDirection from './hooks/useDirection'
 
 export default function App() {
+  useDirection()
   return (
     <AuthProvider>
       <BrowserRouter>

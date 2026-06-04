@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
   Bell,
@@ -16,37 +17,39 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { notificationsApi } from '../api/client'
+import LangSwitcher from '../components/LangSwitcher'
 
 const GROUPS = [
   {
-    label: 'Principal',
+    labelKey: 'sections.principal',
     items: [
-      { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
-      { to: '/notifications', label: 'Notifications', icon: Bell },
-      { to: '/calendrier', label: 'Calendrier', icon: Calendar },
+      { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+      { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
+      { to: '/calendrier', labelKey: 'nav.calendrier', icon: Calendar },
     ],
   },
   {
-    label: 'Gestion',
+    labelKey: 'sections.gestion',
     items: [
-      { to: '/employes', label: 'Employés', icon: Users },
-      { to: '/conges', label: 'Congés', icon: FileText },
-      { to: '/pointage', label: 'Pointage', icon: Clock },
-      { to: '/absences', label: 'Absences & Retards', icon: AlertCircle },
+      { to: '/employes', labelKey: 'nav.employes', icon: Users },
+      { to: '/conges', labelKey: 'nav.conges', icon: FileText },
+      { to: '/pointage', labelKey: 'nav.pointage', icon: Clock },
+      { to: '/absences', labelKey: 'nav.absences', icon: AlertCircle },
     ],
   },
   {
-    label: 'Organisation',
+    labelKey: 'sections.organisation',
     items: [
-      { to: '/structure', label: 'Structure', icon: Network },
-      { to: '/rapports', label: 'Rapports', icon: BarChart3 },
-      { to: '/logs', label: 'Logs', icon: History },
-      { to: '/parametres', label: 'Paramètres', icon: Settings },
+      { to: '/structure', labelKey: 'nav.structure', icon: Network },
+      { to: '/rapports', labelKey: 'nav.rapports', icon: BarChart3 },
+      { to: '/logs', labelKey: 'nav.logs', icon: History },
+      { to: '/parametres', labelKey: 'nav.parametres', icon: Settings },
     ],
   },
 ]
 
-function NavItem({ to, label, icon: Icon, end }) {
+function NavItem({ to, labelKey, icon: Icon, end }) {
+  const { t } = useTranslation()
   return (
     <NavLink
       to={to}
@@ -61,7 +64,7 @@ function NavItem({ to, label, icon: Icon, end }) {
       }
     >
       <Icon size={18} strokeWidth={2} />
-      <span>{label}</span>
+      <span>{t(labelKey)}</span>
     </NavLink>
   )
 }
@@ -69,6 +72,7 @@ function NavItem({ to, label, icon: Icon, end }) {
 export default function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const [unread, setUnread] = useState(0)
 
   const refreshUnread = useCallback(async () => {
@@ -106,9 +110,9 @@ export default function AppLayout() {
 
         <nav className="flex-1 flex flex-col gap-6 overflow-y-auto">
           {GROUPS.map((group) => (
-            <div key={group.label} className="flex flex-col gap-1">
+            <div key={group.labelKey} className="flex flex-col gap-1">
               <div className="px-3 mb-1 text-muted text-xs uppercase tracking-wide">
-                {group.label}
+                {t(group.labelKey)}
               </div>
               {group.items.map((item) => (
                 <NavItem key={item.to} {...item} />
@@ -123,26 +127,28 @@ export default function AppLayout() {
           <div className="relative flex-1 max-w-md">
             <Search
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+              className="absolute start-4 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="text"
-              placeholder="Rechercher un employé…"
-              className="w-full bg-surface rounded-full pl-10 pr-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder={t('topbar.search')}
+              className="w-full bg-surface rounded-full ps-10 pe-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
 
           <div className="flex-1" />
 
+          <LangSwitcher />
+
           <button
             type="button"
             onClick={() => navigate('/notifications')}
             className="relative w-10 h-10 rounded-full bg-surface flex items-center justify-center text-muted hover:text-text"
-            aria-label="Notifications"
+            aria-label={t('nav.notifications')}
           >
             <Bell size={18} />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-poppins font-semibold flex items-center justify-center">
+              <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[10px] font-poppins font-semibold flex items-center justify-center">
                 {unread > 99 ? '99+' : unread}
               </span>
             )}
@@ -157,7 +163,7 @@ export default function AppLayout() {
               onClick={onLogout}
               className="text-sm font-medium text-text/70 hover:text-primary"
             >
-              Déconnexion
+              {t('topbar.logout')}
             </button>
           </div>
         </header>
