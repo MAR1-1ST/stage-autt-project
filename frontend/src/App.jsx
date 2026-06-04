@@ -12,6 +12,7 @@ import Absences from './pages/Absences'
 import Notifications from './pages/Notifications'
 import Rapports from './pages/Rapports'
 import Logs from './pages/Logs'
+import Employes from './pages/Employes'
 import EnConstruction from './pages/EnConstruction'
 
 export default function App() {
@@ -39,7 +40,7 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/calendrier" element={<EnConstruction title="Calendrier" />} />
-            <Route path="/employes" element={<EnConstruction title="Employés" />} />
+            <Route path="/employes" element={<Employes />} />
             <Route path="/conges" element={<Conges />} />
             <Route path="/pointage" element={<Pointage />} />
             <Route path="/absences" element={<Absences />} />

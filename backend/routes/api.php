@@ -10,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\RetardController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StatistiqueController;
 use App\Http\Controllers\UserController;
@@ -60,10 +61,18 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
         Route::middleware('role:Admin|RH')->group(function () {
-            Route::get('/users', [UserController::class, 'index']);
             Route::post('/retards/{retard}/justifier', [RetardController::class, 'justifier']);
             Route::post('/absences', [AbsenceController::class, 'store']);
             Route::post('/absences/{absence}/justifier', [AbsenceController::class, 'justifier']);
+        });
+
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::get('/users/import/template', [UserController::class, 'importTemplate']);
+            Route::post('/users/import', [UserController::class, 'import']);
+            Route::post('/users/{user}/toggle-actif', [UserController::class, 'toggleActif']);
+            Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword']);
+            Route::apiResource('users', UserController::class);
+            Route::get('/roles', [RoleController::class, 'index']);
         });
 
         Route::middleware('permission:reports.generate')->group(function () {

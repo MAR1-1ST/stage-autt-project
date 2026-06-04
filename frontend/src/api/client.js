@@ -15,10 +15,11 @@ export function clearToken() {
 }
 
 export async function apiFetch(path, { method = 'GET', body, auth = true } = {}) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const headers = {
     Accept: 'application/json',
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
   if (auth) {
     const token = getToken()
     if (token) headers.Authorization = `Bearer ${token}`
@@ -27,7 +28,12 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {})
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+        ? body
+        : JSON.stringify(body),
   })
 
   if (res.status === 204) return null
@@ -97,7 +103,49 @@ export const congesApi = {
 }
 
 export const usersApi = {
-  list: async () => unwrap(await apiFetch('/users')),
+  list: async () => unwrap(await apiFetch('/users?minimal=1')),
+}
+
+export const employesApi = {
+  list: (params) => apiFetch(`/users${buildQuery(params)}`),
+  get: async (id) => unwrap(await apiFetch(`/users/${id}`)),
+  create: async (payload) =>
+    unwrap(await apiFetch('/users', { method: 'POST', body: payload })),
+  update: async (id, payload) =>
+    unwrap(await apiFetch(`/users/${id}`, { method: 'PUT', body: payload })),
+  remove: (id) => apiFetch(`/users/${id}`, { method: 'DELETE' }),
+  toggleActif: async (id) =>
+    unwrap(await apiFetch(`/users/${id}/toggle-actif`, { method: 'POST', body: {} })),
+  resetPassword: async (id) =>
+    apiFetch(`/users/${id}/reset-password`, { method: 'POST', body: {} }),
+  import: async (file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return apiFetch('/users/import', { method: 'POST', body: fd })
+  },
+  downloadTemplate: async () => {
+    const token = getToken()
+    const res = await fetch(`${API_URL}/users/import/template`, {
+      headers: {
+        Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
+    if (!res.ok) throw new Error(`Erreur ${res.status}`)
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'modele_import_employes.xlsx'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
+}
+
+export const rolesApi = {
+  list: async () => unwrap(await apiFetch('/roles')),
 }
 
 export const pointageApi = {
