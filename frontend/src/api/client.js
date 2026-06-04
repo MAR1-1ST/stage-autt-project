@@ -222,6 +222,10 @@ export const logsApi = {
     apiFetch(`/logs${buildQuery({ search, user_id, action, entite, date_debut, date_fin, page })}`),
 }
 
+export const dashboardApi = {
+  get: () => apiFetch('/dashboard'),
+}
+
 export const notificationsApi = {
   list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
   unreadCount: async () => {

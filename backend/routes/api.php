@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandeCongeController;
 use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DivisionController;
@@ -24,6 +25,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 
     Route::middleware('pwd.changed')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+
         Route::middleware('permission:structure.manage')->group(function () {
             Route::apiResource('departements', DepartementController::class);
             Route::apiResource('divisions', DivisionController::class);
