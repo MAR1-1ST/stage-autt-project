@@ -8,6 +8,7 @@ use App\Http\Controllers\DepartementController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\LogActiviteController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ParametreController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\RetardController;
@@ -85,6 +86,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::middleware('permission:logs.view')->group(function () {
             Route::get('/logs', [LogActiviteController::class, 'index']);
+        });
+
+        Route::middleware('role:Admin|RH')->group(function () {
+            Route::get('/parametres', [ParametreController::class, 'index']);
+            Route::put('/parametres', [ParametreController::class, 'update']);
         });
 
         Route::get('/notifications', [NotificationController::class, 'index']);

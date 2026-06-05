@@ -226,6 +226,19 @@ export const dashboardApi = {
   get: () => apiFetch('/dashboard'),
 }
 
+export const parametresApi = {
+  get: async () => unwrap(await apiFetch('/parametres')),
+  update: async (map) => unwrap(await apiFetch('/parametres', { method: 'PUT', body: map })),
+}
+
+export async function parametresGet() {
+  return parametresApi.get()
+}
+
+export async function parametresUpdate(map) {
+  return parametresApi.update(map)
+}
+
 export const notificationsApi = {
   list: ({ page } = {}) => apiFetch(`/notifications${buildQuery({ page })}`),
   unreadCount: async () => {

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Absence;
+use App\Models\Parametre;
 use App\Models\Pointage;
 use App\Models\Retard;
 use App\Models\User;
@@ -22,7 +23,14 @@ class DetecterAbsencesRetards extends Command
             ? Carbon::parse($dateOpt)->startOfDay()
             : now()->subDay()->startOfDay();
 
-        $joursTravail = (array) config('pointage.jours_travail', [1, 2, 3, 4, 5]);
+        $joursTravailRaw = Parametre::get(
+            'pointage_jours_travail',
+            implode(',', (array) config('pointage.jours_travail', [1, 2, 3, 4, 5])),
+        );
+        $joursTravail = array_values(array_filter(
+            array_map('intval', explode(',', (string) $joursTravailRaw)),
+            fn ($d) => $d >= 0 && $d <= 6,
+        ));
         if (! in_array($date->dayOfWeek, $joursTravail, true)) {
             $this->info(sprintf(
                 'Jour non travaillé (%s), aucune analyse.',
@@ -31,8 +39,8 @@ class DetecterAbsencesRetards extends Command
             return self::SUCCESS;
         }
 
-        $heureDebut   = config('pointage.heure_debut', '08:30');
-        $tolerance    = (int) config('pointage.tolerance_min', 15);
+        $heureDebut   = Parametre::get('pointage_heure_debut', config('pointage.heure_debut', '08:30'));
+        $tolerance    = (int) Parametre::get('pointage_tolerance_min', config('pointage.tolerance_min', 15));
         $seuilRetard  = Carbon::parse($date->toDateString() . ' ' . $heureDebut)
             ->addMinutes($tolerance);
 

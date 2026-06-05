@@ -13,6 +13,7 @@ import Notifications from './pages/Notifications'
 import Rapports from './pages/Rapports'
 import Logs from './pages/Logs'
 import Employes from './pages/Employes'
+import Parametres from './pages/Parametres'
 import EnConstruction from './pages/EnConstruction'
 import useDirection from './hooks/useDirection'
 
@@ -49,7 +50,7 @@ export default function App() {
             <Route path="/structure" element={<Structure />} />
             <Route path="/rapports" element={<Rapports />} />
             <Route path="/logs" element={<Logs />} />
-            <Route path="/parametres" element={<EnConstruction titleKey="nav.parametres" />} />
+            <Route path="/parametres" element={<Parametres />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

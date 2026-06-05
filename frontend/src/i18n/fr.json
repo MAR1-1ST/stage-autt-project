@@ -207,5 +207,20 @@
     "create": "Création",
     "update": "Modification",
     "delete": "Suppression"
+  },
+  "parametres": {
+    "section_pointage": "Paramètres de pointage",
+    "heure_debut": "Heure de début",
+    "tolerance": "Tolérance (minutes)",
+    "jours_travail": "Jours de travail",
+    "enregistre": "Paramètres enregistrés",
+    "acces_reserve": "Accès réservé à l'administration",
+    "lun": "Lun",
+    "mar": "Mar",
+    "mer": "Mer",
+    "jeu": "Jeu",
+    "ven": "Ven",
+    "sam": "Sam",
+    "dim": "Dim"
   }
 }
