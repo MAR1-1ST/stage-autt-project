@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Plus,
   Upload,
@@ -18,16 +19,17 @@ function initials(user) {
   return (a + b).toUpperCase() || '?'
 }
 
-function formatDate(d) {
+function formatDate(d, locale) {
   if (!d) return '—'
   try {
-    return new Date(d).toLocaleDateString('fr-FR')
+    return new Date(d).toLocaleDateString(locale === 'ar' ? 'ar' : 'fr-FR')
   } catch {
     return d
   }
 }
 
 function UserCard({ user, onEdit, onToggle, onReset }) {
+  const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -58,10 +60,10 @@ function UserCard({ user, onEdit, onToggle, onReset }) {
           )}
           <span
             className={[
-              'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-surface',
+              'absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-surface',
               user.actif ? 'bg-green-500' : 'bg-muted',
             ].join(' ')}
-            aria-label={user.actif ? 'Actif' : 'Inactif'}
+            aria-label={user.actif ? t('common.actifs') : t('common.inactifs')}
           />
         </div>
         <div className="flex-1 min-w-0">
@@ -77,32 +79,32 @@ function UserCard({ user, onEdit, onToggle, onReset }) {
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             className="p-1.5 rounded-md hover:bg-chip text-muted hover:text-text"
-            aria-label="Actions"
+            aria-label={t('common.edit')}
           >
             <MoreHorizontal size={18} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-9 z-20 bg-surface rounded-lg shadow-lg py-1 min-w-[200px] border border-chip">
+            <div className="absolute end-0 top-9 z-20 bg-surface rounded-lg shadow-lg py-1 min-w-[200px] border border-chip">
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onEdit?.() }}
-                className="w-full text-left px-3 py-2 text-sm text-text hover:bg-chip"
+                className="w-full text-start px-3 py-2 text-sm text-text hover:bg-chip"
               >
-                Modifier
+                {t('common.edit')}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onToggle?.() }}
-                className="w-full text-left px-3 py-2 text-sm text-text hover:bg-chip"
+                className="w-full text-start px-3 py-2 text-sm text-text hover:bg-chip"
               >
-                {user.actif ? 'Désactiver' : 'Activer'}
+                {user.actif ? t('employes.desactiver') : t('employes.activer')}
               </button>
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onReset?.() }}
-                className="w-full text-left px-3 py-2 text-sm text-text hover:bg-chip"
+                className="w-full text-start px-3 py-2 text-sm text-text hover:bg-chip"
               >
-                Réinitialiser le mot de passe
+                {t('employes.reset_password')}
               </button>
             </div>
           )}
@@ -111,12 +113,12 @@ function UserCard({ user, onEdit, onToggle, onReset }) {
 
       <div className="bg-bg rounded-lg px-3 py-2 grid grid-cols-2 gap-2 text-xs">
         <div>
-          <div className="text-muted">Département</div>
+          <div className="text-muted">{t('fields.departement')}</div>
           <div className="text-text truncate">{user.departement?.nom || '—'}</div>
         </div>
         <div>
-          <div className="text-muted">Date d'embauche</div>
-          <div className="text-text">{formatDate(user.date_embauche)}</div>
+          <div className="text-muted">{t('fields.date_embauche')}</div>
+          <div className="text-text">{formatDate(user.date_embauche, i18n.language)}</div>
         </div>
       </div>
 
@@ -135,6 +137,7 @@ function UserCard({ user, onEdit, onToggle, onReset }) {
 }
 
 export default function Employes() {
+  const { t } = useTranslation()
   const [items, setItems] = useState([])
   const [meta, setMeta] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -215,7 +218,7 @@ export default function Employes() {
   }
 
   async function handleReset(user) {
-    if (!window.confirm(`Réinitialiser le mot de passe de ${user.prenom} ${user.nom} ?`)) return
+    if (!window.confirm(`${t('employes.reset_password')} — ${user.prenom} ${user.nom} ?`)) return
     try {
       const res = await employesApi.resetPassword(user.id)
       setResetPwd({ user, temp_password: res?.temp_password })
@@ -231,7 +234,7 @@ export default function Employes() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-poppins text-2xl text-text">
           <span className="text-primary text-3xl font-poppins">{total}</span>{' '}
-          Employés
+          {t('employes.count', { count: total }).replace(/^\d+\s*/, '')}
         </h1>
         <div className="flex items-center gap-2">
           <button
@@ -239,7 +242,7 @@ export default function Employes() {
             onClick={() => setImportOpen(true)}
             className="inline-flex items-center gap-2 bg-chip text-text rounded-full px-4 py-2 text-sm font-medium hover:opacity-90"
           >
-            <Upload size={14} /> Importer
+            <Upload size={14} /> {t('employes.importer')}
           </button>
           <button
             type="button"
@@ -249,14 +252,14 @@ export default function Employes() {
               showFilters ? 'bg-primary-soft text-primary' : 'bg-chip text-text',
             ].join(' ')}
           >
-            <SlidersHorizontal size={14} /> Filtrer
+            <SlidersHorizontal size={14} /> {t('common.filter')}
           </button>
           <button
             type="button"
             onClick={openCreate}
             className="inline-flex items-center gap-2 bg-primary text-white rounded-full px-4 py-2 text-sm font-medium hover:opacity-90"
           >
-            <Plus size={14} /> Ajouter
+            <Plus size={14} /> {t('common.add')}
           </button>
         </div>
       </div>
@@ -266,14 +269,14 @@ export default function Employes() {
           <div className="relative flex-1 min-w-[220px] max-w-md">
             <Search
               size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+              className="absolute start-4 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher un employé…"
-              className="w-full bg-surface rounded-full pl-10 pr-4 py-2.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
+              placeholder={t('topbar.search')}
+              className="w-full bg-surface rounded-full ps-10 pe-4 py-2.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
           <select
@@ -281,7 +284,7 @@ export default function Employes() {
             onChange={(e) => setRole(e.target.value)}
             className="bg-surface rounded-full px-4 py-2.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
           >
-            <option value="">Tous les rôles</option>
+            <option value="">{t('common.all')}</option>
             {roles.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
@@ -291,9 +294,9 @@ export default function Employes() {
             onChange={(e) => setActif(e.target.value)}
             className="bg-surface rounded-full px-4 py-2.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30"
           >
-            <option value="">Tous</option>
-            <option value="actifs">Actifs</option>
-            <option value="inactifs">Inactifs</option>
+            <option value="">{t('common.all')}</option>
+            <option value="actifs">{t('common.actifs')}</option>
+            <option value="inactifs">{t('common.inactifs')}</option>
           </select>
         </div>
       )}
@@ -305,10 +308,10 @@ export default function Employes() {
       )}
 
       {loading ? (
-        <div className="text-muted text-sm">Chargement…</div>
+        <div className="text-muted text-sm">{t('common.loading')}</div>
       ) : items.length === 0 ? (
         <div className="bg-surface rounded-card p-10 text-center text-muted text-sm">
-          Aucun employé.
+          {t('employes.aucun')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -332,10 +335,10 @@ export default function Employes() {
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="bg-chip text-text rounded-lg px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Précédent
+            {t('common.precedent')}
           </button>
           <span className="text-muted">
-            Page {meta.current_page} / {meta.last_page}
+            {t('common.page_sur', { x: meta.current_page, y: meta.last_page })}
           </span>
           <button
             type="button"
@@ -343,7 +346,7 @@ export default function Employes() {
             onClick={() => setPage((p) => p + 1)}
             className="bg-chip text-text rounded-lg px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Suivant
+            {t('common.suivant')}
           </button>
         </div>
       )}
@@ -369,25 +372,22 @@ export default function Employes() {
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div className="absolute inset-0 bg-text/40" onClick={() => setResetPwd(null)} />
           <div className="relative bg-surface rounded-card w-full max-w-md p-6 shadow-lg space-y-4">
-            <h2 className="font-poppins text-lg text-text">Mot de passe réinitialisé</h2>
+            <h2 className="font-poppins text-lg text-text">{t('employes.reset_password')}</h2>
             <p className="text-sm text-text">
-              Nouveau mot de passe temporaire pour {resetPwd.user.prenom} {resetPwd.user.nom} :
+              {t('employes.temp_password')} — {resetPwd.user.prenom} {resetPwd.user.nom}
             </p>
             <div className="bg-bg rounded-lg px-3 py-2">
               <code className="font-poppins text-lg text-primary break-all">
                 {resetPwd.temp_password}
               </code>
             </div>
-            <p className="text-muted text-xs">
-              L'employé devra le changer à sa prochaine connexion.
-            </p>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => setResetPwd(null)}
                 className="bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium"
               >
-                Fermer
+                {t('common.confirm')}
               </button>
             </div>
           </div>

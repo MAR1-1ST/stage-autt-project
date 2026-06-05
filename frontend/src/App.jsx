@@ -41,7 +41,7 @@ export default function App() {
           >
             <Route path="/" element={<Dashboard />} />
             <Route path="/notifications" element={<Notifications />} />
-            <Route path="/calendrier" element={<EnConstruction title="Calendrier" />} />
+            <Route path="/calendrier" element={<EnConstruction titleKey="nav.calendrier" />} />
             <Route path="/employes" element={<Employes />} />
             <Route path="/conges" element={<Conges />} />
             <Route path="/pointage" element={<Pointage />} />
@@ -49,7 +49,7 @@ export default function App() {
             <Route path="/structure" element={<Structure />} />
             <Route path="/rapports" element={<Rapports />} />
             <Route path="/logs" element={<Logs />} />
-            <Route path="/parametres" element={<EnConstruction title="Paramètres" />} />
+            <Route path="/parametres" element={<EnConstruction titleKey="nav.parametres" />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

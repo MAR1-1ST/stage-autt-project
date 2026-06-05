@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pencil, Trash2, Plus } from 'lucide-react'
 import {
   departementsApi,
@@ -24,7 +25,7 @@ function CountChip({ count, label }) {
   )
 }
 
-function Row({ active, onClick, primary, secondary, onEdit, onDelete }) {
+function Row({ active, onClick, primary, secondary, onEdit, onDelete, editLabel, deleteLabel }) {
   return (
     <div
       onClick={onClick}
@@ -47,7 +48,7 @@ function Row({ active, onClick, primary, secondary, onEdit, onDelete }) {
             onEdit?.()
           }}
           className="p-1.5 rounded-md hover:bg-surface text-muted hover:text-text"
-          aria-label="Modifier"
+          aria-label={editLabel}
         >
           <Pencil size={14} />
         </button>
@@ -58,7 +59,7 @@ function Row({ active, onClick, primary, secondary, onEdit, onDelete }) {
             onDelete?.()
           }}
           className="p-1.5 rounded-md hover:bg-surface text-muted hover:text-primary"
-          aria-label="Supprimer"
+          aria-label={deleteLabel}
         >
           <Trash2 size={14} />
         </button>
@@ -91,6 +92,7 @@ function Field({ label, children, error }) {
 }
 
 export default function Structure() {
+  const { t } = useTranslation()
   const [departements, setDepartements] = useState([])
   const [divisions, setDivisions] = useState([])
   const [services, setServices] = useState([])
@@ -192,12 +194,7 @@ export default function Structure() {
   }
 
   async function handleDelete(kind, entity) {
-    const labels = {
-      departement: 'ce département',
-      division: 'cette division',
-      service: 'ce service',
-    }
-    if (!window.confirm(`Supprimer ${labels[kind]} « ${entity.nom} » ?`)) return
+    if (!window.confirm(`${t('common.confirmer_suppression')} — ${t('common.etes_vous_sur')} (${entity.nom})`)) return
     setError(null)
     try {
       if (kind === 'departement') {
@@ -219,17 +216,17 @@ export default function Structure() {
 
   const modalTitle = (() => {
     if (!modal) return ''
-    const noun = { departement: 'département', division: 'division', service: 'service' }[modal.kind]
-    return `${modal.mode === 'create' ? 'Nouveau' : 'Modifier'} ${noun}`
+    const addKey = { departement: 'ajouter_dep', division: 'ajouter_div', service: 'ajouter_serv' }[modal.kind]
+    return modal.mode === 'create' ? t(`structure.${addKey}`) : t('common.edit')
   })()
+
+  const editLabel = t('common.edit')
+  const deleteLabel = t('common.delete')
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-poppins text-2xl text-text">Structure</h1>
-        <p className="text-muted text-sm">
-          Gérez l'organigramme : départements, divisions et services.
-        </p>
+        <h1 className="font-poppins text-2xl text-text">{t('nav.structure')}</h1>
       </div>
 
       {error && (
@@ -239,10 +236,10 @@ export default function Structure() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Column title="Départements">
+        <Column title={t('structure.departements')}>
           <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
             {departements.length === 0 && (
-              <p className="text-muted text-sm py-4 text-center">Aucun département.</p>
+              <p className="text-muted text-sm py-4 text-center">{t('common.aucun_resultat')}</p>
             )}
             {departements.map((d) => (
               <Row
@@ -254,25 +251,27 @@ export default function Structure() {
                     <span className="text-muted text-xs">({d.code})</span>
                   </span>
                 }
-                secondary={<CountChip count={d.divisions_count} label="divisions" />}
+                secondary={<CountChip count={d.divisions_count} label={t('structure.divisions')} />}
                 onClick={() => setSelectedDept(d)}
                 onEdit={() => openEdit('departement', d)}
                 onDelete={() => handleDelete('departement', d)}
+                editLabel={editLabel}
+                deleteLabel={deleteLabel}
               />
             ))}
           </div>
-          <AddButton onClick={() => openCreate('departement')} label="Ajouter un département" />
+          <AddButton onClick={() => openCreate('departement')} label={t('structure.ajouter_dep')} />
         </Column>
 
-        <Column title="Divisions">
+        <Column title={t('structure.divisions')}>
           <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
             {!selectedDept && (
               <p className="text-muted text-sm py-4 text-center">
-                Sélectionnez un département.
+                {t('structure.select_dep')}
               </p>
             )}
             {selectedDept && divisions.length === 0 && (
-              <p className="text-muted text-sm py-4 text-center">Aucune division.</p>
+              <p className="text-muted text-sm py-4 text-center">{t('common.aucun_resultat')}</p>
             )}
             {selectedDept &&
               divisions.map((d) => (
@@ -280,46 +279,50 @@ export default function Structure() {
                   key={d.id}
                   active={selectedDiv?.id === d.id}
                   primary={d.nom}
-                  secondary={<CountChip count={d.services_count} label="services" />}
+                  secondary={<CountChip count={d.services_count} label={t('structure.services')} />}
                   onClick={() => setSelectedDiv(d)}
                   onEdit={() => openEdit('division', d)}
                   onDelete={() => handleDelete('division', d)}
+                  editLabel={editLabel}
+                  deleteLabel={deleteLabel}
                 />
               ))}
           </div>
           <AddButton
             onClick={() => openCreate('division')}
             disabled={!selectedDept}
-            label="Ajouter une division"
+            label={t('structure.ajouter_div')}
           />
         </Column>
 
-        <Column title="Services">
+        <Column title={t('structure.services')}>
           <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
             {!selectedDiv && (
               <p className="text-muted text-sm py-4 text-center">
-                Sélectionnez une division.
+                {t('structure.select_div')}
               </p>
             )}
             {selectedDiv && services.length === 0 && (
-              <p className="text-muted text-sm py-4 text-center">Aucun service.</p>
+              <p className="text-muted text-sm py-4 text-center">{t('common.aucun_resultat')}</p>
             )}
             {selectedDiv &&
               services.map((s) => (
                 <Row
                   key={s.id}
                   primary={s.nom}
-                  secondary={<CountChip count={s.users_count} label="employés" />}
+                  secondary={<CountChip count={s.users_count} label={t('nav.employes')} />}
                   onClick={() => {}}
                   onEdit={() => openEdit('service', s)}
                   onDelete={() => handleDelete('service', s)}
+                  editLabel={editLabel}
+                  deleteLabel={deleteLabel}
                 />
               ))}
           </div>
           <AddButton
             onClick={() => openCreate('service')}
             disabled={!selectedDiv}
-            label="Ajouter un service"
+            label={t('structure.ajouter_serv')}
           />
         </Column>
       </div>
@@ -330,8 +333,10 @@ export default function Structure() {
         onClose={closeModal}
         onSubmit={submitModal}
         submitting={submitting}
+        submitLabel={t('common.save')}
+        cancelLabel={t('common.cancel')}
       >
-        <Field label="Nom" error={formErrors.nom?.[0]}>
+        <Field label={t('structure.nom')} error={formErrors.nom?.[0]}>
           <input
             type="text"
             value={form.nom}
@@ -341,7 +346,7 @@ export default function Structure() {
           />
         </Field>
         {modal?.kind === 'departement' && (
-          <Field label="Code" error={formErrors.code?.[0]}>
+          <Field label={t('structure.code')} error={formErrors.code?.[0]}>
             <input
               type="text"
               value={form.code}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Copy, Check } from 'lucide-react'
 import {
   departementsApi,
@@ -24,6 +25,7 @@ const inputCls =
   'w-full bg-bg rounded-lg px-3 py-2 text-sm text-text outline-none focus:ring-2 focus:ring-primary/30'
 
 export default function UserFormModal({ open, mode = 'create', user, onClose, onSaved }) {
+  const { t } = useTranslation()
   const isEdit = mode === 'edit'
 
   const [form, setForm] = useState({
@@ -173,14 +175,14 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
     return (
       <Modal
         open={open}
-        title="Employé créé"
+        title={t('employes.ajouter_titre')}
         onClose={onClose}
         onSubmit={onClose}
-        submitLabel="Terminer"
-        cancelLabel="Fermer"
+        submitLabel={t('common.confirm')}
+        cancelLabel={t('common.cancel')}
       >
         <p className="text-sm text-text">
-          Mot de passe temporaire (à transmettre à l'employé) :
+          {t('employes.temp_password')} :
         </p>
         <div className="flex items-center gap-2 bg-bg rounded-lg px-3 py-2">
           <code className="font-poppins text-lg text-primary flex-1 break-all">
@@ -190,14 +192,11 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             type="button"
             onClick={copyPwd}
             className="p-2 rounded-md hover:bg-chip text-muted"
-            aria-label="Copier"
+            aria-label={t('common.copier')}
           >
             {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} />}
           </button>
         </div>
-        <p className="text-muted text-xs">
-          L'employé devra le changer à sa première connexion.
-        </p>
       </Modal>
     )
   }
@@ -205,11 +204,12 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
   return (
     <Modal
       open={open}
-      title={isEdit ? 'Modifier un employé' : 'Nouvel employé'}
+      title={isEdit ? t('employes.modifier_titre') : t('employes.ajouter_titre')}
       onClose={onClose}
       onSubmit={submit}
       submitting={submitting}
-      submitLabel={isEdit ? 'Enregistrer' : 'Créer'}
+      submitLabel={t('common.save')}
+      cancelLabel={t('common.cancel')}
     >
       {errors._ && (
         <div className="bg-primary-soft text-primary rounded-lg px-3 py-2 text-sm">
@@ -218,7 +218,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Matricule" error={errors.matricule?.[0]}>
+        <Field label={t('fields.matricule')} error={errors.matricule?.[0]}>
           <input
             type="text"
             value={form.matricule}
@@ -227,7 +227,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             autoFocus
           />
         </Field>
-        <Field label="Email" error={errors.email?.[0]}>
+        <Field label={t('fields.email')} error={errors.email?.[0]}>
           <input
             type="email"
             value={form.email}
@@ -235,7 +235,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             className={inputCls}
           />
         </Field>
-        <Field label="Nom" error={errors.nom?.[0]}>
+        <Field label={t('fields.nom')} error={errors.nom?.[0]}>
           <input
             type="text"
             value={form.nom}
@@ -243,7 +243,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             className={inputCls}
           />
         </Field>
-        <Field label="Prénom" error={errors.prenom?.[0]}>
+        <Field label={t('fields.prenom')} error={errors.prenom?.[0]}>
           <input
             type="text"
             value={form.prenom}
@@ -251,7 +251,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             className={inputCls}
           />
         </Field>
-        <Field label="Téléphone" error={errors.telephone?.[0]}>
+        <Field label={t('fields.telephone')} error={errors.telephone?.[0]}>
           <input
             type="text"
             value={form.telephone}
@@ -259,7 +259,7 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             className={inputCls}
           />
         </Field>
-        <Field label="Date d'embauche" error={errors.date_embauche?.[0]}>
+        <Field label={t('fields.date_embauche')} error={errors.date_embauche?.[0]}>
           <input
             type="date"
             value={form.date_embauche}
@@ -267,25 +267,25 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
             className={inputCls}
           />
         </Field>
-        <Field label="Rôle" error={errors.role?.[0]}>
+        <Field label={t('fields.role')} error={errors.role?.[0]}>
           <select
             value={form.role}
             onChange={(e) => update('role', e.target.value)}
             className={inputCls}
           >
-            <option value="">— Choisir —</option>
+            <option value="">—</option>
             {roles.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
           </select>
         </Field>
-        <Field label="Responsable" error={errors.responsable_id?.[0]}>
+        <Field label={t('fields.responsable')} error={errors.responsable_id?.[0]}>
           <select
             value={form.responsable_id}
             onChange={(e) => update('responsable_id', e.target.value)}
             className={inputCls}
           >
-            <option value="">— Aucun —</option>
+            <option value="">—</option>
             {responsables
               .filter((u) => u.id !== user?.id)
               .map((u) => (
@@ -295,39 +295,39 @@ export default function UserFormModal({ open, mode = 'create', user, onClose, on
               ))}
           </select>
         </Field>
-        <Field label="Département">
+        <Field label={t('fields.departement')}>
           <select
             value={form.departement_id}
             onChange={(e) => update('departement_id', e.target.value)}
             className={inputCls}
           >
-            <option value="">— Choisir —</option>
+            <option value="">—</option>
             {departements.map((d) => (
               <option key={d.id} value={d.id}>{d.nom}</option>
             ))}
           </select>
         </Field>
-        <Field label="Division">
+        <Field label={t('fields.division')}>
           <select
             value={form.division_id}
             onChange={(e) => update('division_id', e.target.value)}
             className={inputCls}
             disabled={!form.departement_id}
           >
-            <option value="">— Choisir —</option>
+            <option value="">—</option>
             {divisions.map((d) => (
               <option key={d.id} value={d.id}>{d.nom}</option>
             ))}
           </select>
         </Field>
-        <Field label="Service" error={errors.service_id?.[0]}>
+        <Field label={t('fields.service')} error={errors.service_id?.[0]}>
           <select
             value={form.service_id}
             onChange={(e) => update('service_id', e.target.value)}
             className={inputCls}
             disabled={!form.division_id}
           >
-            <option value="">— Choisir —</option>
+            <option value="">—</option>
             {services.map((s) => (
               <option key={s.id} value={s.id}>{s.nom}</option>
             ))}

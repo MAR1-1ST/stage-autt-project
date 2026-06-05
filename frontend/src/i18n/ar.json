@@ -15,7 +15,13 @@
     "precedent": "السابق",
     "suivant": "التالي",
     "aucun_resultat": "لا توجد نتائج",
-    "comment": "تعليق"
+    "comment": "تعليق",
+    "en_construction": "قريباً",
+    "page_sur": "صفحة {{x}} من {{y}}",
+    "confirmer_suppression": "تأكيد الحذف",
+    "etes_vous_sur": "هل أنت متأكد؟",
+    "copier": "نسخ",
+    "copie": "تم النسخ"
   },
   "sections": {
     "principal": "الرئيسية",
@@ -141,5 +147,65 @@
     "titre": "الإشعارات",
     "tout_lu": "تعليم الكل كمقروء",
     "aucune": "لا توجد إشعارات"
+  },
+  "employes": {
+    "count": "{{count}} موظف",
+    "importer": "استيراد",
+    "activer": "تفعيل",
+    "desactiver": "إلغاء التفعيل",
+    "reset_password": "إعادة تعيين كلمة المرور",
+    "temp_password": "كلمة المرور المؤقتة",
+    "aucun": "لا يوجد موظفون",
+    "ajouter_titre": "إضافة موظف",
+    "modifier_titre": "تعديل الموظف",
+    "telecharger_modele": "تحميل النموذج",
+    "crees": "{{count}} تم إنشاؤهم",
+    "erreurs": "الأخطاء",
+    "ligne": "السطر {{n}}"
+  },
+  "structure": {
+    "departements": "الأقسام",
+    "divisions": "الشعب",
+    "services": "المصالح",
+    "nom": "الاسم",
+    "code": "الرمز",
+    "ajouter_dep": "إضافة قسم",
+    "ajouter_div": "إضافة شعبة",
+    "ajouter_serv": "إضافة مصلحة",
+    "select_dep": "اختر قسماً",
+    "select_div": "اختر شعبة"
+  },
+  "rapports": {
+    "du": "من",
+    "au": "إلى",
+    "appliquer": "تطبيق",
+    "taux_approbation": "نسبة الموافقة",
+    "absences_periode": "الغياب (الفترة)",
+    "retards_periode": "التأخيرات (الفترة)",
+    "chart_absences": "الغياب: مبرر مقابل غير مبرر",
+    "chart_mois": "الغياب والتأخيرات حسب الشهر",
+    "exporter_pdf": "تصدير PDF",
+    "exporter_excel": "تصدير Excel",
+    "type_rapport": "نوع التقرير",
+    "r_conges": "الإجازات",
+    "r_absences": "الغياب",
+    "r_retards": "التأخيرات",
+    "r_pointages": "الحضور"
+  },
+  "logs": {
+    "col_date": "التاريخ/الوقت",
+    "col_user": "المستخدم",
+    "col_action": "الإجراء",
+    "col_entite": "الكيان",
+    "col_details": "التفاصيل",
+    "col_ip": "IP",
+    "toutes_actions": "كل الإجراءات"
+  },
+  "action_log": {
+    "login": "تسجيل دخول",
+    "logout": "تسجيل خروج",
+    "create": "إنشاء",
+    "update": "تعديل",
+    "delete": "حذف"
   }
 }

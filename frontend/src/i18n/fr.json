@@ -15,7 +15,13 @@
     "precedent": "Précédent",
     "suivant": "Suivant",
     "aucun_resultat": "Aucun résultat",
-    "comment": "Commentaire"
+    "comment": "Commentaire",
+    "en_construction": "Bientôt disponible",
+    "page_sur": "Page {{x}} sur {{y}}",
+    "confirmer_suppression": "Confirmer la suppression",
+    "etes_vous_sur": "Êtes-vous sûr ?",
+    "copier": "Copier",
+    "copie": "Copié"
   },
   "sections": {
     "principal": "Principal",
@@ -141,5 +147,65 @@
     "titre": "Notifications",
     "tout_lu": "Tout marquer comme lu",
     "aucune": "Aucune notification"
+  },
+  "employes": {
+    "count": "{{count}} Employés",
+    "importer": "Importer",
+    "activer": "Activer",
+    "desactiver": "Désactiver",
+    "reset_password": "Réinitialiser le mot de passe",
+    "temp_password": "Mot de passe temporaire",
+    "aucun": "Aucun employé",
+    "ajouter_titre": "Ajouter un employé",
+    "modifier_titre": "Modifier l'employé",
+    "telecharger_modele": "Télécharger le modèle",
+    "crees": "{{count}} créés",
+    "erreurs": "Erreurs",
+    "ligne": "Ligne {{n}}"
+  },
+  "structure": {
+    "departements": "Départements",
+    "divisions": "Divisions",
+    "services": "Services",
+    "nom": "Nom",
+    "code": "Code",
+    "ajouter_dep": "Ajouter un département",
+    "ajouter_div": "Ajouter une division",
+    "ajouter_serv": "Ajouter un service",
+    "select_dep": "Sélectionnez un département",
+    "select_div": "Sélectionnez une division"
+  },
+  "rapports": {
+    "du": "Du",
+    "au": "Au",
+    "appliquer": "Appliquer",
+    "taux_approbation": "Taux d'approbation",
+    "absences_periode": "Absences (période)",
+    "retards_periode": "Retards (période)",
+    "chart_absences": "Absences : justifiées vs non justifiées",
+    "chart_mois": "Absences & retards par mois",
+    "exporter_pdf": "Exporter PDF",
+    "exporter_excel": "Exporter Excel",
+    "type_rapport": "Type de rapport",
+    "r_conges": "Congés",
+    "r_absences": "Absences",
+    "r_retards": "Retards",
+    "r_pointages": "Pointages"
+  },
+  "logs": {
+    "col_date": "Date/heure",
+    "col_user": "Utilisateur",
+    "col_action": "Action",
+    "col_entite": "Entité",
+    "col_details": "Détails",
+    "col_ip": "IP",
+    "toutes_actions": "Toutes les actions"
+  },
+  "action_log": {
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "create": "Création",
+    "update": "Modification",
+    "delete": "Suppression"
   }
 }
