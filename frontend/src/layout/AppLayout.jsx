@@ -19,41 +19,31 @@ import { useAuth } from '../auth/AuthContext'
 import { notificationsApi } from '../api/client'
 import LangSwitcher from '../components/LangSwitcher'
 
-const GROUPS = [
-  {
-    labelKey: 'sections.principal',
-    items: [
-      { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-      { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
-      { to: '/calendrier', labelKey: 'nav.calendrier', icon: Calendar },
-    ],
-  },
-  {
-    labelKey: 'sections.gestion',
-    items: [
-      { to: '/employes', labelKey: 'nav.employes', icon: Users },
-      { to: '/conges', labelKey: 'nav.conges', icon: FileText },
-      { to: '/pointage', labelKey: 'nav.pointage', icon: Clock },
-      { to: '/absences', labelKey: 'nav.absences', icon: AlertCircle },
-    ],
-  },
-  {
-    labelKey: 'sections.organisation',
-    items: [
-      { to: '/structure', labelKey: 'nav.structure', icon: Network },
-      { to: '/rapports', labelKey: 'nav.rapports', icon: BarChart3 },
-      { to: '/logs', labelKey: 'nav.logs', icon: History },
-      { to: '/parametres', labelKey: 'nav.parametres', icon: Settings },
-    ],
-  },
+const NAV_ITEMS = [
+  { key: 'dashboard',     path: '/',              icon: LayoutDashboard, section: 'principal',    end: true },
+  { key: 'notifications', path: '/notifications', icon: Bell,            section: 'principal' },
+  { key: 'calendrier',    path: '/calendrier',    icon: Calendar,        section: 'principal' },
+
+  { key: 'employes',      path: '/employes',      icon: Users,           section: 'gestion',      roles: ['RH', 'Admin'] },
+  { key: 'conges',        path: '/conges',        icon: FileText,        section: 'gestion' },
+  { key: 'pointage',      path: '/pointage',      icon: Clock,           section: 'gestion' },
+  { key: 'absences',      path: '/absences',      icon: AlertCircle,     section: 'gestion',      roles: ['Responsable', 'RH', 'Admin'] },
+
+  { key: 'structure',     path: '/structure',     icon: Network,         section: 'organisation', roles: ['RH', 'Admin'] },
+  { key: 'rapports',      path: '/rapports',      icon: BarChart3,       section: 'organisation', roles: ['RH', 'Admin'] },
+  { key: 'logs',          path: '/logs',          icon: History,         section: 'organisation', roles: ['RH', 'Admin'] },
+  { key: 'parametres',    path: '/parametres',    icon: Settings,        section: 'organisation', roles: ['RH', 'Admin'] },
 ]
 
-function NavItem({ to, labelKey, icon: Icon, end }) {
+const SECTIONS = ['principal', 'gestion', 'organisation']
+
+function NavItem({ item }) {
   const { t } = useTranslation()
+  const Icon = item.icon
   return (
     <NavLink
-      to={to}
-      end={end}
+      to={item.path}
+      end={item.end}
       className={({ isActive }) =>
         [
           'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
@@ -64,7 +54,7 @@ function NavItem({ to, labelKey, icon: Icon, end }) {
       }
     >
       <Icon size={18} strokeWidth={2} />
-      <span>{t(labelKey)}</span>
+      <span>{t('nav.' + item.key)}</span>
     </NavLink>
   )
 }
@@ -109,16 +99,24 @@ export default function AppLayout() {
         </div>
 
         <nav className="flex-1 flex flex-col gap-6 overflow-y-auto">
-          {GROUPS.map((group) => (
-            <div key={group.labelKey} className="flex flex-col gap-1">
-              <div className="px-3 mb-1 text-muted text-xs uppercase tracking-wide">
-                {t(group.labelKey)}
+          {SECTIONS.map((section) => {
+            const items = NAV_ITEMS.filter(
+              (item) =>
+                item.section === section &&
+                (!item.roles?.length || item.roles.includes(user?.role)),
+            )
+            if (items.length === 0) return null
+            return (
+              <div key={section} className="flex flex-col gap-1">
+                <div className="px-3 mb-1 text-muted text-xs uppercase tracking-wide">
+                  {t('sections.' + section)}
+                </div>
+                {items.map((item) => (
+                  <NavItem key={item.key} item={item} />
+                ))}
               </div>
-              {group.items.map((item) => (
-                <NavItem key={item.to} {...item} />
-              ))}
-            </div>
-          ))}
+            )
+          })}
         </nav>
       </aside>
 

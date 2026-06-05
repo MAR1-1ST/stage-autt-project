@@ -226,6 +226,13 @@ export const dashboardApi = {
   get: () => apiFetch('/dashboard'),
 }
 
+export const calendrierApi = {
+  list: async (mois) => {
+    const res = await apiFetch(`/calendrier${buildQuery({ mois })}`)
+    return res?.data ?? []
+  },
+}
+
 export const parametresApi = {
   get: async () => unwrap(await apiFetch('/parametres')),
   update: async (map) => unwrap(await apiFetch('/parametres', { method: 'PUT', body: map })),

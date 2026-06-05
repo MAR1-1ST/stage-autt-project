@@ -208,6 +208,13 @@
     "update": "تعديل",
     "delete": "حذف"
   },
+  "calendrier": {
+    "aujourdhui": "اليوم",
+    "en_conge": "في إجازة",
+    "aucun_conge": "لا توجد إجازات في هذا اليوم",
+    "mois_precedent": "الشهر السابق",
+    "mois_suivant": "الشهر التالي"
+  },
   "parametres": {
     "section_pointage": "إعدادات تسجيل الحضور",
     "heure_debut": "وقت البداية",

@@ -208,6 +208,13 @@
     "update": "Modification",
     "delete": "Suppression"
   },
+  "calendrier": {
+    "aujourdhui": "Aujourd'hui",
+    "en_conge": "en congé",
+    "aucun_conge": "Aucun congé ce jour",
+    "mois_precedent": "Mois précédent",
+    "mois_suivant": "Mois suivant"
+  },
   "parametres": {
     "section_pointage": "Paramètres de pointage",
     "heure_debut": "Heure de début",

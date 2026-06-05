@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsenceController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandeCongeController;
 use App\Http\Controllers\DepartementController;
@@ -33,6 +34,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('divisions', DivisionController::class);
             Route::apiResource('services', ServiceController::class);
         });
+
+        Route::get('/calendrier', [CalendrierController::class, 'index']);
 
         Route::get('/conges', [DemandeCongeController::class, 'index']);
         Route::get('/conges/{conge}', [DemandeCongeController::class, 'show']);
