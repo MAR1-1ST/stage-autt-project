@@ -11,11 +11,14 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
+        Permission::firstOrCreate(['name' => 'conges.create', 'guard_name' => 'web']);
+
         $rolesPermissions = [
             'Admin' => Permission::pluck('name')->all(),
             'RH' => [
                 'users.manage',
                 'structure.manage',
+                'conges.create',
                 'conges.view_all',
                 'pointage.view',
                 'absences.manage',
@@ -23,6 +26,7 @@ class RoleSeeder extends Seeder
                 'logs.view',
             ],
             'Responsable' => [
+                'conges.create',
                 'conges.validate',
                 'conges.view_all',
                 'pointage.view',

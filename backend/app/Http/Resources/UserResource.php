@@ -26,6 +26,8 @@ class UserResource extends JsonResource
             'actif'                => (bool) $this->actif,
             'must_change_password' => (bool) $this->must_change_password,
             'role'                 => $this->getRoleNames()->first(),
+            'roles'                => $this->getRoleNames(),
+            'permissions'          => $this->getAllPermissions()->pluck('name'),
             'service'              => $service ? ['id' => $service->id, 'nom' => $service->nom] : null,
             'division'             => $division ? ['id' => $division->id, 'nom' => $division->nom] : null,
             'departement'          => $departement ? ['id' => $departement->id, 'nom' => $departement->nom] : null,

@@ -13,7 +13,6 @@ import {
   BarChart3,
   History,
   Settings,
-  Search,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { notificationsApi } from '../api/client'
@@ -122,18 +121,6 @@ export default function AppLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 flex items-center px-8 gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search
-              size={16}
-              className="absolute start-4 top-1/2 -translate-y-1/2 text-muted"
-            />
-            <input
-              type="text"
-              placeholder={t('topbar.search')}
-              className="w-full bg-surface rounded-full ps-10 pe-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:ring-2 focus:ring-primary/30"
-            />
-          </div>
-
           <div className="flex-1" />
 
           <LangSwitcher />
